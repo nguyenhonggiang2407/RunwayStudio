@@ -1,6 +1,7 @@
 import { state } from "../core/state.js";
 import { api, send, updateCount } from "../core/api.js";
 import { app, esc, money, title, head, toast, busy } from "../core/ui.js";
+import { pageControls } from "../core/paging.js";
 const slots = ["TOP", "BOTTOM", "SHOES", "ACCESSORY"],
   labels = {
     TOP: "Áo / áo khoác",
@@ -14,6 +15,8 @@ let catalog = [],
   draft,
   order = [...slots],
   bindings;
+let catalogPage, catalogQuery = "", catalogSearchText = "", catalogRequest = 0;
+const knownProducts = new Map();
 const adminMode = () =>
   state.me?.role === "ADMIN" &&
   new URLSearchParams(location.search).get("curated") === "1";
@@ -23,8 +26,36 @@ const accepts = (s, p) =>
     : p.category ===
       { BOTTOM: "Quần", SHOES: "Giày", ACCESSORY: "Phụ kiện" }[s];
 const selection = (s) => draft.items.find((i) => i.slot === s),
-  product = (i) => catalog.find((p) => p.id === i?.productId) || i?.product,
+  product = (i) => knownProducts.get(i?.productId) || i?.product,
   variant = (i) => product(i)?.variants.find((v) => v.id === i?.variantId);
+function remember(items) {
+  items.forEach((p) => knownProducts.set(p.id, p));
+}
+function choices(slot, selected) {
+  const items = catalog.filter((p) => accepts(slot, p));
+  // Keep a selected product available even when browsing a different page/search.
+  if (selected && !items.some((p) => p.id === selected.id)) items.unshift(selected);
+  return items;
+}
+async function browseCatalog(page, query = catalogQuery) {
+  const request = ++catalogRequest;
+  const params = new URLSearchParams({ page, size: 12, q: query });
+  document.querySelector("#studio-catalog-status")?.setAttribute("aria-busy", "true");
+  try {
+    const result = await api("/api/catalog?" + params);
+    if (request !== catalogRequest || !document.querySelector("#outfit-form")) return;
+    // Capture any outfit edits made while the catalog request was in flight.
+    read();
+    catalogPage = result; catalog = result.items; catalogQuery = query;
+    remember(catalog);
+    draw();
+    // Paging should not reopen the mobile keyboard by focusing a search input.
+    document.querySelector("#studio-catalog-status")?.focus({ preventScroll: true });
+  } finally {
+    if (request === catalogRequest)
+      document.querySelector("#studio-catalog-status")?.setAttribute("aria-busy", "false");
+  }
+}
 function fresh() {
   draft = { id: null, version: null, name: "My everyday edit", items: [] };
   order = [...slots];
@@ -46,6 +77,7 @@ async function refresh() {
     : [];
 }
 function load(o, own) {
+  remember(o.items.map((i) => i.product).filter(Boolean));
   draft = {
     ...o,
     id: own ? o.id : null,
@@ -77,7 +109,7 @@ function draw(focus) {
       adminMode() ? "Curated Outfit Studio." : "Outfit Studio.",
       "Chọn từng món. Nhìn cả bộ phối. Tạo một phong cách của riêng bạn.",
     ) +
-    `<section class="studio-workspace"><div class="outfit-board" aria-label="Bản xem trước bộ phối"><div class="board-top"><span>THE PERSONAL EDIT</span><span>${String(draft.items.length).padStart(2, "0")} OBJECTS</span></div><div class="board-grid">${order
+    `<section class="content-wrap"><form id="studio-catalog-search" class="filters"><label>Tìm trong danh mục<input id="studio-product-search" name="q" type="search" maxlength="150" placeholder="Tên sản phẩm hoặc danh mục" value="${esc(catalogSearchText)}"></label><button class="btn" type="submit">Tìm sản phẩm</button></form><div id="studio-catalog-status" tabindex="-1">${pageControls(catalogPage, "studio-catalog-page", "Trang danh mục Studio")}</div><p class="small-text muted">Bộ chọn bên dưới hiển thị trang danh mục hiện tại. Các món đã chọn được giữ lại khi tìm kiếm hoặc chuyển trang.</p></section><section class="studio-workspace"><div class="outfit-board" aria-label="Bản xem trước bộ phối"><div class="board-top"><span>THE PERSONAL EDIT</span><span>${String(draft.items.length).padStart(2, "0")} OBJECTS</span></div><div class="board-grid">${order
       .map((s, n) => {
         const i = selection(s),
           p = product(i);
@@ -89,8 +121,7 @@ function draw(focus) {
       .map((s, n) => {
         const i = selection(s),
           p = product(i);
-        return `<fieldset class="slot-control"><legend>0${n + 1} / ${labels[s]}</legend><div class="slot-order"><button type="button" class="icon-btn" data-move-slot="${s}" data-direction="-1" ${n === 0 ? "disabled" : ""} aria-label="Đưa ${labels[s]} lên trước">↑</button><button type="button" class="icon-btn" data-move-slot="${s}" data-direction="1" ${n === 3 ? "disabled" : ""} aria-label="Đưa ${labels[s]} xuống sau">↓</button></div><label>Sản phẩm<select id="product-${s}" name="product-${s}" data-slot-select="${s}"><option value="">Chưa chọn</option>${catalog
-          .filter((p) => accepts(s, p))
+        return `<fieldset class="slot-control"><legend>0${n + 1} / ${labels[s]}</legend><div class="slot-order"><button type="button" class="icon-btn" data-move-slot="${s}" data-direction="-1" ${n === 0 ? "disabled" : ""} aria-label="Đưa ${labels[s]} lên trước">↑</button><button type="button" class="icon-btn" data-move-slot="${s}" data-direction="1" ${n === 3 ? "disabled" : ""} aria-label="Đưa ${labels[s]} xuống sau">↓</button></div><label>Sản phẩm<select id="product-${s}" name="product-${s}" data-slot-select="${s}"><option value="">Chưa chọn</option>${choices(s, p)
           .map(
             (p) =>
               `<option value="${p.id}" ${i?.productId === p.id ? "selected" : ""}>${esc(p.name)}</option>`,
@@ -124,7 +155,10 @@ function draw(focus) {
     (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.moveSlot) {
+      if (b.dataset.studioCatalogPage !== undefined) {
+        read();
+        busy(b, () => browseCatalog(Number(b.dataset.studioCatalogPage)));
+      } else if (b.dataset.moveSlot) {
         read();
         const n = order.indexOf(b.dataset.moveSlot),
           m = n + Number(b.dataset.direction);
@@ -189,8 +223,18 @@ function draw(focus) {
     { signal },
   );
   app.addEventListener(
+    "input",
+    (e) => { if (e.target.id === "studio-product-search") catalogSearchText = e.target.value; },
+    { signal },
+  );
+  app.addEventListener(
     "submit",
     (e) => {
+      if (e.target.id === "studio-catalog-search") {
+        e.preventDefault(); e.stopPropagation(); read();
+        busy(e.submitter, () => browseCatalog(0, catalogSearchText.trim()));
+        return;
+      }
       if (e.target.id !== "outfit-form") return;
       e.preventDefault();
       busy(e.submitter, async () => {
@@ -227,7 +271,9 @@ function draw(focus) {
 export async function studio() {
   title("Outfit Studio");
   fresh();
-  catalog = (await api("/api/catalog?size=60")).items;
+  knownProducts.clear(); catalogQuery = ""; catalogSearchText = "";
+  catalogPage = await api("/api/catalog?size=12&page=0");
+  catalog = catalogPage.items; remember(catalog);
   curated = (await api("/api/studio/outfits")).items;
   await refresh();
   const id = new URLSearchParams(location.search).get("outfit");

@@ -1111,3 +1111,8 @@ textarea {
     animation: none !important;
   }
 }
+
+/* Catalog paging also wraps on narrow Studio and admin screens. */
+.pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0 24px; }
+.pagination span { flex: 1; min-width: 150px; font-size: 13px; }
+.filters label { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }

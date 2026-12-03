@@ -26,7 +26,9 @@ Catalog dùng Criteria cho search/filter/sort/paging DB, sau đó lấy tất c�
 
 `js/app.js` ghép route và sự kiện chung. `core/` có API/CSRF/state/UI; `pages/` giữ storefront; `studio/` có outfit/scene/admin/wardrobe/fit. Không override `window.fetch`. Legacy `/cart/add.js` gọi batch service, các URL trải nghiệm cũ redirect tới Studio/Scenes mới.
 
-Hạn chế đã biết: batch catalog được tối ưu, nhưng list outfit/scene/order còn tải detail theo từng record. UI admin/Studio bị giới hạn 60 record, cần paging UI tiếp khi dữ liệu lớn.
+Outfit Studio dùng catalog phân trang, giữ các sản phẩm đã chọn trong bộ nhớ khi đổi trang hoặc từ khóa. Response cũ không thay kết quả mới; món từ outfit đã lưu vẫn xuất hiện trong bộ chọn dù nằm ngoài trang hiện tại. Admin dùng `/api/admin/catalog` và `/api/admin/order-page`, mỗi trang 12 bản ghi; tìm kiếm sản phẩm đặt lại trang đầu.
+
+Hạn chế còn lại: list outfit/scene/order còn tải detail theo từng record. Bộ chọn sản phẩm của Scene editor và danh sách outfit/scene vẫn cần phân trang riêng. Không suy ra các collection khác đã bỏ giới hạn legacy chỉ từ thay đổi Outfit Studio/admin sản phẩm/đơn.
 
 ## Checkout: đường đọc mã và bằng chứng
 
