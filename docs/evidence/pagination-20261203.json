@@ -1,0 +1,360 @@
+{
+  "date": "2026-12-03",
+  "branch": "feat/studio-admin-pagination-20261203",
+  "baseCommit": "2a4d31bd566d77e16f1edde3c043182ed3816997",
+  "database": "isolated in-memory H2 on localhost:4187",
+  "fixtureProducts": 65,
+  "fixtureOrdersMinimum": 65,
+  "javaTests": {
+    "passed": 94,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browserTests": {
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0,
+    "checks": [
+      {
+        "test": "Studio reaches product 65 and preserves selections across pages and empty searches",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2381
+          }
+        ]
+      },
+      {
+        "test": "Admin product search resets page and reaches records beyond the old 60 cap",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 3305
+          }
+        ]
+      },
+      {
+        "test": "Admin can navigate to orders after the first 60 records",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2660
+          }
+        ]
+      },
+      {
+        "test": "A delayed old Studio page cannot replace a newer search or draft edit",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1218
+          }
+        ]
+      },
+      {
+        "test": "Studio reaches product 65 and preserves selections across pages and empty searches",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2692
+          }
+        ]
+      },
+      {
+        "test": "Admin product search resets page and reaches records beyond the old 60 cap",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2684
+          }
+        ]
+      },
+      {
+        "test": "Admin can navigate to orders after the first 60 records",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2502
+          }
+        ]
+      },
+      {
+        "test": "A delayed old Studio page cannot replace a newer search or draft edit",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1128
+          }
+        ]
+      },
+      {
+        "test": "Studio reaches product 65 and preserves selections across pages and empty searches",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2557
+          }
+        ]
+      },
+      {
+        "test": "Admin product search resets page and reaches records beyond the old 60 cap",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 3008
+          }
+        ]
+      },
+      {
+        "test": "Admin can navigate to orders after the first 60 records",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2311
+          }
+        ]
+      },
+      {
+        "test": "A delayed old Studio page cannot replace a newer search or draft edit",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1386
+          }
+        ]
+      },
+      {
+        "test": "licensed editorial is local, disclosed and links to the real catalog",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1224
+          }
+        ]
+      },
+      {
+        "test": "original photography and six selectable runway looks",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1440
+          }
+        ]
+      },
+      {
+        "test": "guest catalog, variant, cart and authentication boundary",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 3062
+          }
+        ]
+      },
+      {
+        "test": "save reload outfit, add-all, voucher checkout and timeline",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 7572
+          }
+        ]
+      },
+      {
+        "test": "scene hotspot to cart and explained shoe size",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1761
+          }
+        ]
+      },
+      {
+        "test": "admin draft editor, keyboard coordinate and publish flow",
+        "project": "desktop-1440",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 3948
+          }
+        ]
+      },
+      {
+        "test": "licensed editorial is local, disclosed and links to the real catalog",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1340
+          }
+        ]
+      },
+      {
+        "test": "original photography and six selectable runway looks",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1296
+          }
+        ]
+      },
+      {
+        "test": "guest catalog, variant, cart and authentication boundary",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 1819
+          }
+        ]
+      },
+      {
+        "test": "save reload outfit, add-all, voucher checkout and timeline",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 6081
+          }
+        ]
+      },
+      {
+        "test": "scene hotspot to cart and explained shoe size",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 991
+          }
+        ]
+      },
+      {
+        "test": "admin draft editor, keyboard coordinate and publish flow",
+        "project": "mobile-390",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2262
+          }
+        ]
+      },
+      {
+        "test": "licensed editorial is local, disclosed and links to the real catalog",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 781
+          }
+        ]
+      },
+      {
+        "test": "original photography and six selectable runway looks",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 949
+          }
+        ]
+      },
+      {
+        "test": "guest catalog, variant, cart and authentication boundary",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2305
+          }
+        ]
+      },
+      {
+        "test": "save reload outfit, add-all, voucher checkout and timeline",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 8312
+          }
+        ]
+      },
+      {
+        "test": "scene hotspot to cart and explained shoe size",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 954
+          }
+        ]
+      },
+      {
+        "test": "admin draft editor, keyboard coordinate and publish flow",
+        "project": "mobile-360",
+        "expected": "passed",
+        "results": [
+          {
+            "status": "passed",
+            "durationMs": 2455
+          }
+        ]
+      }
+    ]
+  },
+  "deployed": false,
+  "sourceSha256NormalizedLf": {
+    "src/main/resources/static/css/app.css": "2e2a89ab45cffba35a4fd714294bbb0b24569dfe8948760587d07ef4841199cc",
+    "src/main/resources/static/js/app.js": "17a5b0f05ee322505e89ad4c6008e48e052cbc47c17daa5436827a6ac1c3fdc2",
+    "src/main/resources/static/js/pages/admin.js": "859c976b71734c80a8a4df32c07e767fde63154f11256422bca5fbf223803b02",
+    "src/main/resources/static/js/studio/outfit.js": "9620294421d7fafb729a7853f5c9a9e44d36bec08c950c954fdf0d851cf91738",
+    "src/main/resources/static/js/core/paging.js": "87ac09e544ba9f93af7c0a94317d695d6beb3ca17ba4d117dbb2b8dd5959d4d6",
+    "e2e/paging.spec.js": "76704cf074d37f9eb400c9e72987538e21607d07a9941d1ee466115775cf40cd",
+    "e2e/store.spec.js": "f8f712ccf5420a836799c6016514339c67c59068e3329ef719db4228966cbe07"
+  }
+}
