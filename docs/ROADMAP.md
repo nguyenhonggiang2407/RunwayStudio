@@ -1,6 +1,11 @@
 # Roadmap — trạng thái bản core
 
-Ngày cập nhật: 02/11/2026. Không coi toàn bộ PR 00–13 trong kế hoạch là đã hoàn tất chỉ vì có source cho một phần.
+Snapshot bảng core bên dưới: 02/11/2026. Không coi toàn bộ PR 00–13 là đã hoàn tất chỉ vì có source cho một phần.
+
+Cập nhật 03/12/2026 trên nhánh `feat/studio-admin-pagination-20261203`: Outfit
+Studio có tìm kiếm/phân trang và giữ lựa chọn; admin phân trang sản phẩm/đơn.
+Thay đổi đang review, chưa tự merge hoặc triển khai lên demo.
+[Giai đoạn phát triển và tiêu chí nghiệm thu tiếp theo](DEVELOPMENT_NEXT.md).
 
 | Nhóm kế hoạch | Kết quả hiện tại | Phần tiếp theo |
 |---|---|---|

@@ -75,6 +75,14 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.catalogPage !== undefined)
     return busy(b, () => filterProducts(Number(b.dataset.catalogPage)));
+  if (b.dataset.adminProductPage !== undefined) {
+    state.adminProductsPage = Number(b.dataset.adminProductPage);
+    return busy(b, admin);
+  }
+  if (b.dataset.adminOrderPage !== undefined) {
+    state.adminOrdersPage = Number(b.dataset.adminOrderPage);
+    return busy(b, admin);
+  }
   if (b.dataset.saveProduct)
     return busy(b, async () => {
       if (!state.me) {
@@ -187,6 +195,7 @@ document.addEventListener("submit", (e) => {
   if (
     ![
       "filters",
+      "admin-catalog-search",
       "login-form",
       "register-form",
       "checkout-form",
@@ -200,6 +209,11 @@ document.addEventListener("submit", (e) => {
     return;
   e.preventDefault();
   if (f.id === "filters") return busy(null, () => filterProducts());
+  if (f.id === "admin-catalog-search") {
+    state.adminProductQuery = String(new FormData(f).get("q") || "").trim();
+    state.adminProductsPage = 0;
+    return busy(e.submitter, admin);
+  }
   const data = Object.fromEntries(new FormData(f));
   busy(
     e.submitter || f.querySelector("button[type=submit],button:not([type])"),

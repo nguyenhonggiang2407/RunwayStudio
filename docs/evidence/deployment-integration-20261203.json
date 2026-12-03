@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-03",
+  "deploymentBase": "69f1ccd82a29ed19a7ec4cd59a07bcc6cf795eb4",
+  "featureSource": "7b781eb873120970f1e3e3b8b68cde0df8b2cbb3",
+  "database": "isolated localhost H2 in-memory",
+  "javaTests": 100,
+  "browserTests": 33,
+  "failed": 0,
+  "skipped": 0,
+  "checks": [
+    {
+      "test": "Studio reaches product 65 and preserves selections across pages and empty searches",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Admin product search resets page and reaches records beyond the old 60 cap",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Admin can navigate to orders after the first 60 records",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "A delayed old Studio page cannot replace a newer search or draft edit",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Studio reaches product 65 and preserves selections across pages and empty searches",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Admin product search resets page and reaches records beyond the old 60 cap",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Admin can navigate to orders after the first 60 records",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "A delayed old Studio page cannot replace a newer search or draft edit",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Studio reaches product 65 and preserves selections across pages and empty searches",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Admin product search resets page and reaches records beyond the old 60 cap",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "Admin can navigate to orders after the first 60 records",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "A delayed old Studio page cannot replace a newer search or draft edit",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "licensed editorial is local, disclosed and links to the real catalog",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "everyday photo cards credit real sources and open the relevant catalog filters",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "original photography and six selectable runway looks",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "guest catalog, variant, cart and authentication boundary",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "save reload outfit, add-all, voucher checkout and timeline",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "scene hotspot to cart and explained shoe size",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "admin draft editor, keyboard coordinate and publish flow",
+      "project": "desktop-1440",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "licensed editorial is local, disclosed and links to the real catalog",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "everyday photo cards credit real sources and open the relevant catalog filters",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "original photography and six selectable runway looks",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "guest catalog, variant, cart and authentication boundary",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "save reload outfit, add-all, voucher checkout and timeline",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "scene hotspot to cart and explained shoe size",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "admin draft editor, keyboard coordinate and publish flow",
+      "project": "mobile-390",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "licensed editorial is local, disclosed and links to the real catalog",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "everyday photo cards credit real sources and open the relevant catalog filters",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "original photography and six selectable runway looks",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "guest catalog, variant, cart and authentication boundary",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "save reload outfit, add-all, voucher checkout and timeline",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "scene hotspot to cart and explained shoe size",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    },
+    {
+      "test": "admin draft editor, keyboard coordinate and publish flow",
+      "project": "mobile-360",
+      "results": [
+        "passed"
+      ]
+    }
+  ]
+}

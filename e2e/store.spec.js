@@ -174,8 +174,9 @@ test("save reload outfit, add-all, voucher checkout and timeline", async ({
 }, info) => {
   await login(page, request);
   await page.goto("/studio");
+  // Target the seeded look; other tests can publish additional curated fixtures.
   await page
-    .getByRole("button", { name: "Phối theo ý bạn ↗", exact: true })
+    .locator('[data-load-outfit="1"][data-own="false"]')
     .click();
   await expect(page.locator(".board-top")).toContainText("03 OBJECTS");
   await page.locator("#variant-TOP").selectOption({ label: "M · 4.975.000 ₫" });
