@@ -41,7 +41,7 @@ Price filter chọn sản phẩm có ít nhất một variant trong khoảng; gi
 
 GET cart có thể ghép giỏ guest sẵn có vào giỏ account một lần sau đăng nhập; đây là side effect hiện tại được kiểm thử. Client không gửi accountId hoặc price để điều khiển việc ghép. Giỏ guest được giữ lại khi merge thất bại; có thể DELETE cart để chủ động xóa giỏ.
 
-Checkout trả `{order,items,history}`. Với đơn mới, server lưu fingerprint của thông tin nhận hàng, ghi chú và mã ưu đãi theo `accountId:requestId`. Retry cùng ID và cùng nội dung trả đơn đã tạo, giữ nguyên giỏ mới. Tên và địa chỉ bỏ khoảng trắng hai đầu, mã ưu đãi bỏ khoảng trắng và chuyển sang chữ hoa, ghi chú rỗng tương đương bỏ trống. Số điện thoại và nội dung ghi chú được so sánh nguyên trạng. Cùng ID với thông tin khác trả `409 CHECKOUT_REQUEST_CONFLICT`. Đơn trước migration V4 chưa có fingerprint và vẫn trả đơn cũ theo ID.
+Checkout trả `{order,items,history,returnRequest}`. Với đơn mới, server lưu fingerprint của thông tin nhận hàng, ghi chú và mã ưu đãi theo `accountId:requestId`. Retry cùng ID và cùng nội dung trả đơn đã tạo, giữ nguyên giỏ mới. Tên và địa chỉ bỏ khoảng trắng hai đầu, mã ưu đãi bỏ khoảng trắng và chuyển sang chữ hoa, ghi chú rỗng tương đương bỏ trống. Số điện thoại và nội dung ghi chú được so sánh nguyên trạng. Cùng ID với thông tin khác trả `409 CHECKOUT_REQUEST_CONFLICT`. Đơn chưa có fingerprint vẫn trả đơn cũ theo ID; candidate thêm fingerprint ở V5. Nhánh demo cũ đã dùng V4 cho fingerprint, nên xem [ranh giới migration](DEPLOYMENT.md#ranh-giới-migration-của-bản-tích-hợp) trước khi dùng database persistent.
 
 Giỏ hiện tại không tham gia so sánh vì checkout thành công đã làm trống giỏ cũ. Client dùng ID mới cho lần mua mới. Khi giao diện nhận xung đột, nó nhắc người dùng kiểm tra Đơn hàng. Lần bấm xác nhận tiếp theo tạo ID mới. Phí 30.000 cho subtotal <2.000.000, miễn từ ngưỡng và tính theo subtotal trước giảm giá. Voucher là % có cap/min/expiry/limit, một redemption/account. Khi hủy, lượt voucher đã dùng được giữ nguyên và tồn hoàn đúng một lần.
 
@@ -92,4 +92,9 @@ Tất cả `/api/admin/**` yêu cầu ADMIN; mọi ghi có CSRF.
 
 Scene input: title,slug,coverImage,altText,version (update),hotspots [{productId,xPercent,yPercent,label}], tối đa 20. X/Y cần có và nằm [0,100]. Chỉ ảnh tồn tại trong `/media/owned/*.svg`; API không nhận URL/upload. ProductInput cùng policy media. Không có API payment/card hoặc reset-password trong release core.
 
-Báo cáo `revenue` là tổng `order.total` của đơn đã DELIVERED (đã trừ discount và gồm shipping), không phải lợi nhuận ròng.
+Dashboard và báo cáo `revenue` là gross đơn đã giao trừ khoản hoàn mô phỏng đã ghi nhận, không phải lợi nhuận hoặc số dư ngân hàng. `grossRevenue`, `simulatedRefunds` được trả riêng; refund phân bổ theo ngày mô phỏng UTC. Xem [trả hàng](RETURNS.md).
+
+
+## Trả hàng
+
+API khách/admin, trạng thái, hợp đồng replay và chính sách hoàn mô phỏng: [RETURNS.md](RETURNS.md). OrderDetail bổ sung returnRequest nullable; dashboard bổ sung returnPending, grossRevenue, simulatedRefunds.

@@ -6,7 +6,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: main
+    branch: deploy/portfolio-2026-11-18
     autoDeployTrigger: checksPass
     healthCheckPath: /actuator/health/readiness
     envVars:

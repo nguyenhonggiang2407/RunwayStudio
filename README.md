@@ -6,21 +6,22 @@
 
 ## Xem nhanh dự án
 
-- **Xem giao diện** trên [desktop](docs/screenshots/home-desktop-1440.png) hoặc [điện thoại](docs/screenshots/home-mobile-360.png). Có thể [mở demo Render](#live-demo) hoặc [chạy cục bộ](#chạy-nhanh) khi demo cần thời gian khởi động.
-- **Đọc checkout COD** từ [OrderService](src/main/java/vn/runway/store/service/OrderService.java) đến [kiểm thử MySQL](src/test/java/vn/runway/store/MySqlAcceptanceIT.java). Ca kiểm thử cho 10 người mua tranh sản phẩm cuối và kiểm tra chỉ một đơn được tạo.
-- **Đối chiếu bản sửa giao diện** và bài kiểm thử điều hướng ở 320 px trong [PR #16](https://github.com/nguyenhonggiang2407/RunwayStudio/pull/16). [Workflow CI](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/workflows/ci.yml) chứa kết quả theo từng commit.
+- Xem [ảnh desktop](docs/screenshots/home-desktop-1440.png), [ảnh điện thoại](docs/screenshots/home-mobile-360.png), [demo Render](#live-demo) hoặc [chạy cục bộ](#chạy-nhanh).
+- Đọc [OrderService](src/main/java/vn/runway/store/service/OrderService.java), [ReturnService](src/main/java/vn/runway/store/service/ReturnService.java) và [kiểm thử MySQL](src/test/java/vn/runway/store/MySqlAcceptanceIT.java) để theo dõi transaction, retry và tranh chấp tồn kho.
 
-![Runway Studio](docs/screenshots/home-desktop-1440.png)
+**Ứng viên tích hợp 07/12/2026:** ảnh catalog và sáu bộ phối dùng SVG minh họa nội bộ; thêm trả hàng sau giao, hoàn tồn đúng một lần, sổ hoàn tiền mô phỏng và phân trang lịch sử đơn. Tích hợp candidate `7101376` vào nhánh phát hành từ `511979e`, giữ phân trang Studio/admin và cấu hình tài khoản demo riêng. Đây chưa phải xác nhận bản tích hợp đã chạy trên demo công khai. [Phạm vi và bằng chứng](docs/FLAGSHIP_UPGRADE_20261207.md).
 
-Ảnh **City Notes** mới trên trang chủ là ảnh chụp thật được cấp phép từ Jonnas Duarte / Pexels, lưu local dạng WebP responsive. [Nguồn, điều kiện và checksum](docs/MEDIA_LICENSES.md). Các ảnh kế thừa vẫn được giữ nguyên và còn cần xác nhận quyền sử dụng; ảnh editorial không đại diện cho sản phẩm trong catalog.
+![Ảnh lịch sử candidate tại desktop](docs/screenshots/home-desktop-1440.png)
 
-Trang chủ có mục **Mặc gì, mang gì?** với ảnh chụp tủ quần áo và túi tote. Các nút mở danh mục áo khoác và phụ kiện trong demo. [Nguồn ảnh và giấy phép](docs/MEDIA_LICENSES.md)
+Ảnh trên thuộc candidate trước tích hợp; không chứng minh giao diện của SHA đã triển khai.
 
-![Hai gợi ý phối đồ và phụ kiện ở giao diện desktop](docs/screenshots/everyday-edit-desktop.jpg)
+Ảnh **City Notes** mới trên trang chủ là ảnh chụp thật được cấp phép từ Jonnas Duarte / Pexels, lưu local dạng AVIF responsive với WebP dự phòng. [Nguồn, điều kiện và checksum](docs/MEDIA_LICENSES.md). Các ảnh kế thừa chưa xác minh quyền sử dụng đã được loại khỏi static resources trong ứng viên này; ảnh editorial không đại diện cho sản phẩm trong catalog.
 
-[Xem giao diện trên điện thoại](docs/screenshots/everyday-edit-mobile.jpg)
+Mục **Mặc gì, mang gì?** từ nhánh demo được giữ lại với ảnh tủ quần áo và túi tote đã cấp phép. Source tích hợp có 10 biến thể ảnh licensed: 6 biến thể hero City Notes và 4 ảnh Everyday Edit. [Nguồn và checksum](docs/MEDIA_LICENSES.md). Số đo Lighthouse của candidate không phải phép đo lại source tích hợp.
 
 ## Live Demo
+
+Mốc triển khai được xác nhận trước đợt tích hợp này là `511979e` trên nhánh `deploy/portfolio-2026-11-18`. Returns/media mới thuộc candidate; chỉ coi đã phát hành sau khi đối chiếu SHA triển khai và nghiệm thu HTTPS/health/luồng thật.
 
 Mở [Runway Studio trên Render](https://runwaystudio-portfolio-demo.onrender.com) để khám phá cửa hàng, Outfit Studio và Shop The Scene. Đăng ký tài khoản khách để thử giỏ hàng và checkout COD với thông tin giả. Tài khoản portfolio dùng chung được cấu hình riêng cho demo local theo hướng dẫn bên dưới.
 
@@ -69,19 +70,20 @@ Không đưa cấu hình `demo` mặc định lên host public. [Blueprint Rende
 | Cửa hàng | Tìm kiếm, lọc danh mục/giá/tồn, phân trang và sắp xếp tại DB; truy vấn variant theo batch |
 | Giỏ hàng | Giỏ khách trong session; giỏ đăng nhập lưu DB, ghép guest một lần; thêm nhiều dòng nguyên tử |
 | Checkout | COD, snapshot giá, khóa tồn kho. Retry giữ giỏ mới. Đơn mới trả 409 khi dùng lại mã yêu cầu với thông tin khác. |
-| Đơn hàng | Lịch sử trạng thái; chuyển trạng thái hợp lệ; hủy và hoàn tồn đúng một lần |
+| Đơn hàng | Lịch sử trạng thái, phân trang khách/admin; hủy và hoàn tồn đúng một lần |
+| Aftercare | Trả toàn bộ đơn đã giao; xét duyệt/nhận hàng/hoàn tồn; sổ hoàn tiền mô phỏng theo giá chốt, audit và retry |
 | Outfit Studio | Áo/quần/giày/phụ kiện, chọn size, đổi thứ tự; lưu/tải outfit riêng tư; admin curated/public; add-all |
 | Shop The Scene | Ảnh minh họa gắn hotspot theo %, xem giá/tồn thật; admin kéo hoặc dùng phím/nhập tọa độ, draft/publish |
 | My Wardrobe | Lưu sản phẩm có hoặc không chọn variant; không trùng; cách ly dữ liệu theo tài khoản |
 | Fit Finder | Rule theo vòng ngực, vòng eo hoặc chiều dài bàn chân; giải thích, biên rõ; không lưu số đo |
 | Commerce | Sổ địa chỉ; voucher hạn dùng/ngưỡng/cap/lượt dùng; quote không tiêu thụ ưu đãi |
-| Admin | CRUD sản phẩm/variant; audit thay đổi; ledger tồn; doanh thu chỉ đơn đã giao; báo cáo ngày UTC qua API |
+| Admin | CRUD sản phẩm/variant; audit thay đổi; ledger tồn; doanh thu đơn đã giao, khoản hoàn mô phỏng và doanh thu demo sau hoàn; báo cáo ngày UTC qua API |
 
 Seed mới có 11 sản phẩm, 50 variant, 1 outfit curated, 3 scenes và 4 bảng size. Giữ ID và slug của 9 sản phẩm cũ để tương thích; thêm quần và túi để phối đủ bộ. Tất cả sản phẩm, giá và bảng size là dữ liệu minh họa.
 
 ## Kiểm thử
 
-Minh chứng mới cho ảnh editorial và kiểm thử ngày **03–04/11/2026** nằm trong [VALIDATION](docs/VALIDATION.md): Maven 94 test và browser 18 test trên ứng dụng Java thật. Kết quả local, CI và deployment được ghi riêng.
+Candidate `7101376` có [CI 07/12/2026](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/runs/47848486834) với 4/4 job thành công; mốc Java cuối là 115 test, MySQL riêng 11 test. Bộ Chromium có 22 lượt đạt và 2 lượt bỏ qua có chủ đích; bằng chứng từng đợt tại [báo cáo nâng cấp](docs/FLAGSHIP_UPGRADE_20261207.md). Các con số này thuộc candidate trước tích hợp, không thay thế kết quả kiểm tra nhánh phát hành. [VALIDATION tháng 11](docs/VALIDATION.md) và [báo cáo phân trang](docs/PAGINATION_REPORT.md) là bằng chứng lịch sử riêng, không cộng các suite trùng nhau.
 
 ```sh
 ./mvnw clean verify
@@ -113,8 +115,8 @@ Java 17 · Spring Boot 3.5.16 · Spring Security · JPA · Flyway · MySQL 8.4/H
 
 ## Phạm vi chưa hoàn tất
 
-Chưa tích hợp thanh toán sandbox, email, quy trình trả hàng, upload ảnh người dùng, tài khoản nhân viên nhiều cấp hoặc ML/AR. Fit Finder dùng bảng minh họa. Outfit Studio có tìm kiếm/phân trang catalog, giữ các món đang phối khi đổi trang; admin phân trang sản phẩm/đơn qua API hiện có. Bộ chọn sản phẩm trong Scene editor và danh sách outfit/scene vẫn cần phân trang riêng. [Phạm vi đang review và hướng phát triển](docs/DEVELOPMENT_NEXT.md); không suy ra demo đã nhận thay đổi trước khi triển khai. Chưa đo Lighthouse/coverage. Bản Live Demo dùng Docker trên Render Free với dữ liệu tạm thời; xem giới hạn ở đầu README. GitHub Actions đã chạy thành công trên mã nguồn public; xem [lần chạy đã xác minh](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/runs/41580405057).
+Chưa tích hợp cổng thanh toán sandbox, email, upload ảnh người dùng, tài khoản nhân viên nhiều cấp hoặc ML/AR. Trả hàng hiện chỉ toàn bộ đơn, một yêu cầu mỗi đơn; chưa có trả một phần, đổi hàng hoặc thời hạn chính sách. Hoàn tiền là ghi sổ mô phỏng, không chuyển tiền. Fit Finder dùng bảng minh họa. Outfit Studio có tìm kiếm/phân trang catalog và giữ món đang phối khi đổi trang; admin phân trang sản phẩm/đơn 12 dòng. Bộ chọn Scene editor và danh sách outfit/scene vẫn cần phân trang riêng. Xem số đo Lighthouse và phạm vi đo trong báo cáo nâng cấp; chưa đo coverage tổng thể. Bản Live Demo dùng Docker trên Render Free với dữ liệu tạm thời; xem giới hạn ở đầu README. Kết quả CI theo candidate được dẫn ở mục Kiểm thử; nghiệm thu nhánh tích hợp và SHA live được ghi riêng khi hoàn tất.
 
 Quét dependency còn hiển thị hai advisory trên Spring MVC 6.2.19; đánh giá điều kiện không áp dụng cho ứng dụng được lưu cùng test và ngày hết hạn, **không xóa cảnh báo khỏi báo cáo**. Spring Boot 3.5 đã hết OSS support; kế hoạch nâng major cần một thay đổi riêng sau release core, theo ràng buộc giữ 3.5.x của roadmap.
 
-Theo yêu cầu khôi phục ảnh gốc, bản hiện tại chứa 140 ảnh upstream nguyên byte tại `static/media/original/` (55.000.817 byte); đủ 140 SHA-256 khớp inventory ZIP gốc. Manifest `src/main/resources/original-photo-manifest.json` ghi đường dẫn, checksum và nguồn tại commit `e0219d0082e31af42438ad787a73b988d5e2fa16` của IdeaToCodee/runway. Chỉ ảnh được khôi phục; HTML, font, tracker, payment script và implementation trải nghiệm upstream vẫn không được phân phối. Hai sản phẩm bổ sung Straight Trousers và Weekend Tote không có ảnh gốc, tiếp tục dùng SVG minh họa. Không có LICENSE bao trùm được xác nhận; attribution và checksum không xác nhận quyền sở hữu hoặc quyền cấp phép lại ảnh. Xem [nguồn và tài nguyên](docs/ATTRIBUTION.md) và [Third-party notices](THIRD_PARTY_NOTICES.md).
+Ứng viên loại 140 ảnh upstream khỏi runtime, giữ manifest nguồn và checksum tại [docs/evidence/retired-original-photo-manifest.json](docs/evidence/retired-original-photo-manifest.json) để truy xuất lịch sử. Các sản phẩm giữ nguyên ID, slug, variant, giá và tồn kho; ảnh chuyển sang SVG minh họa. Migration V4 của candidate sửa tham chiếu ảnh trên H2/MySQL; V5 thêm fingerprint và V6 thêm trả hàng. Nhánh demo cũ từng dùng V4 cho fingerprint: bản tích hợp này nhắm tới Render H2 trong bộ nhớ tạo schema mới khi restart. Database persistent đã chạy V4 cũ cần kế hoạch đối chiếu riêng, không chạy chuỗi mới trực tiếp. Xem [ranh giới migration](docs/DEPLOYMENT.md#ranh-giới-migration-của-bản-tích-hợp). Không cấp quyền mới cho mã/ảnh kế thừa. Xem [nguồn và tài nguyên](docs/ATTRIBUTION.md) và [Third-party notices](THIRD_PARTY_NOTICES.md).

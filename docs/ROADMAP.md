@@ -1,26 +1,18 @@
-# Roadmap — trạng thái bản core
+# Roadmap — trạng thái tích hợp 07/12/2026
 
-Snapshot bảng core bên dưới: 02/11/2026. Không coi toàn bộ PR 00–13 là đã hoàn tất chỉ vì có source cho một phần.
+Ứng viên `7101376` được tích hợp vào nhánh phát hành từ `511979e`. Giữ Outfit Studio/admin pagination, profile tài khoản demo riêng và Everyday Edit của nhánh đã triển khai; bổ sung trả hàng, batch order reads, AVIF hero và media catalog nội bộ. Bản live được xác nhận trước đợt tích hợp vẫn là `511979e`; chỉ cập nhật trạng thái phát hành sau nghiệm thu exact SHA trên Render.
 
-Cập nhật 03/12/2026 trên nhánh `feat/studio-admin-pagination-20261203`: Outfit
-Studio có tìm kiếm/phân trang và giữ lựa chọn; admin phân trang sản phẩm/đơn.
-Thay đổi đang review, chưa tự merge hoặc triển khai lên demo.
-[Giai đoạn phát triển và tiêu chí nghiệm thu tiếp theo](DEVELOPMENT_NEXT.md).
-
-| Nhóm kế hoạch | Kết quả hiện tại | Phần tiếp theo |
+| Nhóm | Đã có trong source tích hợp | Bước tiếp theo |
 |---|---|---|
-| 00 baseline | ZIP giữ riêng, tag/branch private, test mới và inventory | Không public blob upstream |
-| 01 hardening | Prod seed off, cookie, CSP script, login limiter, error schema, CI config | Chạy CI trên repository thật; rate limit phân tán nếu scale |
-| 02 MySQL/Flyway | Fresh và populated baseline được test trên MySQL 8.4; FK/index; validate | Thử snapshot DB triển khai thực tế trước mỗi migration |
-| 03 DTO/catalog | Typed responses, DB filter/sort/paging, query count test | Paging UI admin và query detail collections lớn |
-| 04 checkout | Idempotency, account/variant lock, inventory ledger, rollback, concurrency tests | Order returns và reservation nếu có payment async |
-| 05 frontend | ES modules, responsive 360/390/1440, giữ route cũ qua redirect | Audit a11y toàn diện / Lighthouse |
-| 06–07 Outfit | Owner CRUD/version, curated riêng, add-all và UI lưu/tải | Catalog selector paging/search khi >60 product |
-| 08 Scenes | Draft/publish/unpublish; ảnh approved; drag/keyboard/numeric editor | Upload ảnh an toàn và object storage |
-| 09 Wardrobe/Fit | Idempotent favorites, owner guard, size rules có giải thích | Rule data theo sản phẩm thật, không thêm ML khi thiếu dữ liệu |
-| 10 commerce | Voucher, địa chỉ, timeline; aggregate delivered-sales API | UI biểu đồ 7/30/90, top-selling, email |
-| 11 payment | Chưa làm, không có provider/account sandbox | Xác thực callback + webhook idempotent trong PR riêng |
-| 12 operation | Docker/Compose, readiness, CI workflows và Playwright source; test trực tiếp có evidence | Docker build thực tế, HTTPS host, coverage/perf measurements |
-| 13 publication | Source sạch và tài liệu/screenshots có thể review | Tạo repository, chạy Actions, video thật, chọn license phần có quyền và release |
+| Dữ liệu và checkout | Transaction, khóa tồn/account, fingerprint/retry, snapshot và ledger | Diễn tập backup/restore trên bản sao persistent nếu cần; không dùng lịch sử V4 demo cũ trực tiếp |
+| Trả hàng | Toàn bộ đơn đã giao, duyệt/nhận hàng, hoàn tồn đúng một lần, hoàn tiền mô phỏng | Return-window policy, partial return/exchange trong thay đổi riêng |
+| Catalog/Outfit/Admin | DB filter/sort/paging, Studio giữ lựa chọn qua trang/tìm kiếm, admin sản phẩm/đơn 12 dòng | Scene selector và danh sách outfit/scene; đọc collection còn lại theo batch |
+| Frontend/media | Responsive, focus/contrast, hero AVIF/WebP, owned catalog, licensed Everyday Edit | Kiểm tra regression tích hợp; manual accessibility trên thiết bị thật |
+| Vận hành | Docker/Compose/readiness, candidate CI 4/4 gồm container-smoke | CI nhánh tích hợp, deploy đúng SHA lên dịch vụ Free hiện có, HTTPS/health và nghiệp vụ live |
+| Dependency | Java17/Boot3.5.16, raw scan và triage có hạn | Nâng sang dòng Boot OSS được hỗ trợ trong PR riêng; kiểm tra Security/Jackson/Flyway/MySQL |
+| Payment | COD và khoản hoàn mô phỏng; chưa có cổng thanh toán | Sandbox có chữ ký webhook/replay/reconciliation khi có provider; không thanh toán thật |
+| Portfolio | Source, đường đọc code, test, nguồn và screenshot có phạm vi | Đồng bộ README và bằng chứng release theo SHA đã nghiệm thu |
 
-Không triển khai payment thật/AR/microservices. Release core COD có thể được đánh giá độc lập với backlog 2.1. Không công bố số Lighthouse, coverage hay CI xanh nếu chưa có báo cáo chạy thật.
+[CI candidate](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/runs/47848486834): mốc 115 Java và 11 MySQL test. [Báo cáo nâng cấp](FLAGSHIP_UPGRADE_20261207.md) và [phân trang](PAGINATION_REPORT.md) ghi các lượt lịch sử; không cộng số test trùng hoặc dùng số đo candidate làm số đo release tích hợp. [DEVELOPMENT_NEXT](DEVELOPMENT_NEXT.md) là kế hoạch ngày03/12, đã được thay thế về trạng thái returns/pagination bởi tài liệu này.
+
+Không mở rộng major framework, payment, upload, ML/AR hoặc microservices trong đợt redeploy. H2 trong bộ nhớ mất dữ liệu khi restart; xem [ranh giới migration](DEPLOYMENT.md#ranh-giới-migration-của-bản-tích-hợp). Không tuyên bố production-ready, capacity, coverage hay chứng nhận WCAG từ các phép đo hiện có.

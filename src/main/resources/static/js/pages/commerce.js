@@ -1,6 +1,9 @@
 import { state } from "../core/state.js";
 import { api } from "../core/api.js";
 import { app, money, esc, title, head, empty, statusName } from "../core/ui.js";
+import { returnPanel } from "./returns.js";
+import { pageControls } from "../core/paging.js";
+let ordersRequest = 0;
 export function summary(cart, checkout = false) {
   return `<aside class="summary" id="checkout-summary"><h2>Tóm tắt đơn hàng</h2><div class="summary-row"><span>Tạm tính</span><b>${money(cart.subtotal)}</b></div><div class="summary-row"><span>Vận chuyển</span><b>${cart.shipping ? money(cart.shipping) : "Miễn phí"}</b></div>${cart.discount ? `<div class="summary-row"><span>Ưu đãi</span><b>−${money(cart.discount)}</b></div>` : ""}<div class="summary-row total"><span>Tổng cộng</span><span>${money(cart.total)}</span></div>${checkout ? '<p class="small-text">Thanh toán khi nhận hàng (COD).</p>' : '<a class="btn" href="/checkout">Tiến hành đặt hàng ↗</a>'}<p class="small-text muted">Miễn phí giao hàng từ 2.000.000 ₫. Giá được kiểm tra lại khi đặt hàng.</p></aside>`;
 }
@@ -75,7 +78,7 @@ export function orderCard(detail, admin = false) {
       DELIVERED: [],
       CANCELLED: [],
     }[o.status] || [];
-  return `<article class="order-card"><div class="order-top"><div><h3 style="margin-bottom:7px">RW-${String(o.id).padStart(5, "0")}</h3><span class="small-text muted">${new Date(o.createdAt).toLocaleString("vi-VN")}</span></div><span class="badge ${o.status === "CANCELLED" ? "cancel" : ""}">${statusName[o.status] || esc(o.status)}</span></div><div class="order-lines">${detail.items.map((i) => `<p><span>${esc(i.productName)} / ${esc(i.size)} × ${i.quantity}</span><b>${money(i.unitPrice * i.quantity)}</b></p>`).join("")}</div><p class="small-text">${esc(o.recipient)} · ${esc(o.phone)}<br>${esc(o.address)}${o.note ? "<br>Ghi chú: " + esc(o.note) : ""}</p><div class="summary-row"><span>Vận chuyển: ${o.shipping ? money(o.shipping) : "Miễn phí"}</span><b>Tổng: ${money(o.total)}</b></div><ol class="order-timeline" aria-label="Lịch sử đơn hàng">${(detail.history || []).map((h) => `<li><b>${esc(statusName[h.status] || h.status)}</b><small>${new Date(h.createdAt).toLocaleString("vi-VN")}</small></li>`).join("")}</ol>${o.discount ? `<p class="small-text">Ưu đãi ${esc(o.promotionCode)}: −${money(o.discount)}</p>` : ""}${admin ? next.map((s) => `<button class="btn small ${s === "CANCELLED" ? "danger" : ""}" data-status="${s}" data-order="${o.id}">${statusName[s]}</button>`).join(" ") : o.status === "PLACED" ? `<button class="btn small danger" data-cancel="${o.id}">Hủy đơn hàng</button>` : ""}</article>`;
+  return `<article class="order-card" id="order-${o.id}" tabindex="-1"><div class="order-top"><div><h3 style="margin-bottom:7px">RW-${String(o.id).padStart(5, "0")}</h3><span class="small-text muted">${new Date(o.createdAt).toLocaleString("vi-VN")}</span></div><span class="badge ${o.status === "CANCELLED" ? "cancel" : ""}">${statusName[o.status] || esc(o.status)}</span></div><div class="order-lines">${detail.items.map((i) => `<p><span>${esc(i.productName)} / ${esc(i.size)} × ${i.quantity}</span><b>${money(i.unitPrice * i.quantity)}</b></p>`).join("")}</div><p class="small-text">${esc(o.recipient)} · ${esc(o.phone)}<br>${esc(o.address)}${o.note ? "<br>Ghi chú: " + esc(o.note) : ""}</p><div class="summary-row"><span>Vận chuyển: ${o.shipping ? money(o.shipping) : "Miễn phí"}</span><b>Tổng: ${money(o.total)}</b></div><ol class="order-timeline" aria-label="Lịch sử đơn hàng">${(detail.history || []).map((h) => `<li><b>${esc(statusName[h.status] || h.status)}</b><small>${new Date(h.createdAt).toLocaleString("vi-VN")}</small></li>`).join("")}</ol>${o.discount ? `<p class="small-text">Ưu đãi ${esc(o.promotionCode)}: −${money(o.discount)}</p>` : ""}${admin ? next.map((s) => `<button class="btn small ${s === "CANCELLED" ? "danger" : ""}" data-status="${s}" data-order="${o.id}">${statusName[s]}</button>`).join(" ") : o.status === "PLACED" ? `<button class="btn small danger" data-cancel="${o.id}">Hủy đơn hàng</button>` : ""}${returnPanel(detail, admin)}</article>`;
 }
 export async function orderList() {
   title("Đơn hàng");
@@ -88,8 +91,11 @@ export async function orderList() {
     );
     return;
   }
-  const list = await api("/api/orders");
+  const request = ++ordersRequest;
+  const result = await api("/api/me/orders?" + new URLSearchParams({ page: state.customerOrdersPage || 0, size: 12 }));
+  if (request !== ordersRequest) return;
+  const list = result.items;
   app.innerHTML =
     head("YOUR ORDERS", "Đơn hàng của bạn.") +
-    `<section class="content-wrap">${list.length ? list.map((o) => orderCard(o)).join("") : empty("Bạn chưa có đơn hàng.", "Khám phá bộ sưu tập và tìm món đồ yêu thích.")}</section>`;
+    `<section class="content-wrap">${list.length ? list.map((o) => orderCard(o)).join("") : empty("Bạn chưa có đơn hàng.", "Khám phá bộ sưu tập và tìm món đồ yêu thích.")}${pageControls(result, "customer-order-page", "Trang đơn hàng của bạn")}</section>`;
 }

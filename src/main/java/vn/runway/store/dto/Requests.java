@@ -36,7 +36,7 @@ public final class Requests {
           @Size(max = 240)
           @Pattern(
               regexp =
-                  "/media/(?:owned/[a-z0-9-]+\\.svg|original/[A-Za-z0-9][A-Za-z0-9_-]{0,199}\\.(?:png|jpe?g|webp))")
+                  "/media/owned/[a-z0-9-]+\\.svg")
           String image,
       boolean active) {}
 
@@ -60,4 +60,10 @@ public final class Requests {
       boolean active) {}
 
   public record StatusInput(@NotBlank String status) {}
+
+  public record ReturnRequest(@NotBlank @Size(min = 10, max = 500) String reason) {}
+
+  public record ReturnAction(
+      @NotBlank @Pattern(regexp = "APPROVE|REJECT|RECEIVE|SIMULATE_REFUND") String action,
+      @NotBlank @Size(min = 3, max = 500) String note) {}
 }

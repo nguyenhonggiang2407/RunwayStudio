@@ -8,197 +8,64 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const resources = path.join(root, "src/main/resources");
 const staticRoot = path.join(resources, "static");
 const json = async (file) => JSON.parse(await readFile(file, "utf8"));
-const manifest = await json(
-  path.join(resources, "original-photo-manifest.json"),
-);
 const catalog = await json(path.join(resources, "catalog-seed.json"));
 const photos = await json(path.join(staticRoot, "product-photos.json"));
 const looks = await json(path.join(staticRoot, "runway-looks.json"));
 const licensed = await json(path.join(resources, "licensed-photo-manifest.json"));
-const expectedSlugs = [
-  "air-jordan-12-retro-copy",
-  "blazzer",
-  "hoodie",
-  "hoodie-black",
-  "sweatshirt",
-  "sweatshirt-plus",
-  "tatum-5-orbit",
-  "tatum-5-orbit-copy",
-  "tshirt",
-];
-const media = new Map(manifest.files.map((file) => [file.path, file]));
-const resourceFile = (uri) => {
-  assert.match(uri, /^\/(?!\/)/, "image must use this application origin");
-  const resolved = path.resolve(staticRoot, "." + uri);
-  assert.ok(
-    resolved.startsWith(staticRoot + path.sep),
-    "image stays in static resources",
-  );
-  return resolved;
-};
-const verifiedImage = (uri) => {
-  assert.ok(media.has(uri), `unlisted original image: ${uri}`);
-  return media.get(uri);
-};
-const sourceKey = (source) => {
-  const url = new URL(source);
-  assert.equal(
-    url.hostname,
-    "nike-makknzjs.myshopify.com",
-    "original source hostname",
-  );
-  return url.pathname + "?v=" + url.searchParams.get("v");
-};
-
+const retired = await json(path.join(root, "docs/evidence/retired-original-photo-manifest.json"));
+assert.equal(retired.files.length, 140, "historical provenance retained");
+const owned = /^\/media\/owned\/[a-z0-9-]+\.svg$/;
+async function verifyOwned(uri) {
+  assert.match(uri, owned);
+  const data = await readFile(path.join(staticRoot, "." + uri), "utf8");
+  assert.match(data, /<svg\b/);
+}
 assert.equal(licensed.licenseUrl, "https://www.pexels.com/license/");
-assert.match(licensed.source, /^https:\/\/www\.pexels\.com\/photo\/.+-3116018\/$/);
-assert.deepEqual(
-  licensed.relatedPhotos.map((photo) => new URL(photo.source).pathname.split("-").at(-1)),
-  ["8989864/", "8148587/"],
-);
-const licensedFiles = [licensed, ...licensed.relatedPhotos].flatMap((photo) => photo.files);
-const licensedNames = await readdir(path.join(staticRoot, "media/licensed"));
-assert.deepEqual(licensedNames.sort(), licensedFiles.map((file) => path.basename(file.path)).sort());
+assert.equal(licensed.files.length, 6);
+const licensedFiles = [licensed, ...licensed.relatedPhotos].flatMap(photo => photo.files);
+assert.deepEqual((await readdir(path.join(staticRoot, "media/licensed"))).sort(), licensedFiles.map(file => path.basename(file.path)).sort());
 for (const file of licensedFiles) {
-  assert.match(file.path, /^\/media\/licensed\/[a-z0-9-]+\.webp$/);
-  const bytes = await readFile(resourceFile(file.path));
-  assert.equal(bytes.length, file.bytes, "licensed photo byte count");
-  assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
-  assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  assert.match(file.path, /^\/media\/licensed\/[a-z0-9-]+\.(?:webp|avif)$/);
+  const bytes = await readFile(path.join(staticRoot, "." + file.path));
+  assert.equal(bytes.length, file.bytes);
+  if (file.path.endsWith(".avif")) {
+    assert.equal(bytes.toString("ascii", 4, 8), "ftyp");
+    assert.equal(bytes.toString("ascii", 8, 12), "avif");
+  } else {
+    assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  }
   assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256);
 }
-
-assert.equal(manifest.upstream.repo, "https://github.com/IdeaToCodee/runway");
-assert.equal(
-  manifest.upstream.commit,
-  "e0219d0082e31af42438ad787a73b988d5e2fa16",
-);
-assert.equal(
-  manifest.files.length,
-  140,
-  "all original baseline photos retained",
-);
-assert.equal(media.size, 140, "original paths are unique");
-assert.equal(
-  new Set(manifest.files.map((file) => file.sha256)).size,
-  140,
-  "original bytes are unique",
-);
-for (const file of manifest.files) {
-  assert.match(
-    file.path,
-    /^\/media\/original\/[a-f0-9]{24}\.(?:png|jpe?g|webp)$/i,
-  );
-  assert.match(file.sha256, /^[a-f0-9]{64}$/);
-  assert.equal(
-    path.basename(file.path).split(".")[0],
-    file.sha256.slice(0, 24),
-    "original filename fingerprint",
-  );
-  const bytes = await readFile(resourceFile(file.path));
-  assert.equal(
-    createHash("sha256").update(bytes).digest("hex"),
-    file.sha256,
-    `original bytes changed: ${file.path}`,
-  );
-  sourceKey(file.source);
+assert.ok(!(await readdir(path.join(staticRoot, "media"))).includes("original"));
+for (const item of catalog) await verifyOwned(item.image);
+for (const [slug, pair] of Object.entries(photos)) {
+  const item = catalog.find((p) => p.slug === slug);
+  assert.ok(item, "unknown product slug");
+  assert.equal(pair.image, item.image);
+  assert.equal(pair.full, pair.image);
+  await verifyOwned(pair.image);
 }
-const onDisk = await readdir(path.join(staticRoot, "media/original"));
-assert.equal(onDisk.length, 140, "original directory matches manifest count");
-assert.ok(
-  onDisk.every((name) => media.has("/media/original/" + name)),
-  "no unlisted original resources",
-);
-
-assert.deepEqual(
-  Object.keys(photos).sort(),
-  expectedSlugs.sort(),
-  "exactly nine original product mappings",
-);
-for (const slug of expectedSlugs) {
-  const pair = photos[slug],
-    product = catalog.find((item) => item.slug === slug);
-  assert.ok(product, `missing catalog slug: ${slug}`);
-  assert.equal(
-    pair.image,
-    product.image,
-    `card photo differs from catalog: ${slug}`,
-  );
-  assert.equal(
-    sourceKey(verifiedImage(pair.image).source),
-    sourceKey(verifiedImage(pair.full).source),
-    `card/full photo mismatch: ${slug}`,
-  );
-}
-for (const slug of ["straight-trousers", "weekend-tote"]) {
-  assert.ok(!photos[slug], "new demo product has no invented original mapping");
-  assert.match(
-    catalog.find((item) => item.slug === slug)?.image || "",
-    /^\/media\/owned\/.*\.svg$/,
-    "new demo product retains illustration",
-  );
-}
-assert.equal(looks.length, 6, "six original model looks");
-assert.equal(
-  new Set(looks.map((look) => look.name)).size,
-  6,
-  "look names are unique",
-);
-assert.equal(
-  new Set(looks.map((look) => look.image)).size,
-  6,
-  "model photos are unique",
-);
+assert.equal(looks.length, 6);
+assert.equal(new Set(looks.map((look) => look.image)).size, 6);
 for (const look of looks) {
-  assert.equal(
-    sourceKey(verifiedImage(look.image).source),
-    sourceKey(verifiedImage(look.preview).source),
-    "model preview matches full photo",
-  );
-  assert.equal(look.products.length, 3, "three suggestions per original look");
-  assert.ok(
-    look.products.every((slug) => photos[slug]),
-    "look suggestions use valid original product slugs",
-  );
+  await verifyOwned(look.image);
+  assert.equal(look.preview, look.image);
+  assert.equal(look.products.length, 3);
+  assert.ok(look.products.every((slug) => catalog.some((p) => p.slug === slug)));
 }
-
+await verifyOwned((await json(path.join(staticRoot, "hero.json"))).image);
 const externalImages = [
   /\b(?:src|poster)\s*=\s*["']\s*(?:https?:)?\/\//i,
   /<image\b[^>]*\b(?:href|xlink:href)\s*=\s*["']\s*(?:https?:)?\/\//i,
   /url\(\s*["']?\s*(?:https?:)?\/\//i,
   /\b(?:image|coverImage|preview|full)\s*:\s*["']\s*(?:https?:)?\/\//i,
 ];
-for (const entry of await readdir(staticRoot, {
-  recursive: true,
-  withFileTypes: true,
-})) {
-  if (!entry.isFile() || !/\.(?:html|css|js|svg)$/i.test(entry.name)) continue;
-  const file = path.join(entry.parentPath || entry.path, entry.name),
-    text = await readFile(file, "utf8");
-  assert.ok(
-    !externalImages.some((pattern) => pattern.test(text)),
-    `unexpected external image import: ${path.relative(root, file)}`,
-  );
+for (const entry of await readdir(staticRoot, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || !/\.(?:html|css|js|svg|json)$/i.test(entry.name)) continue;
+  const file = path.join(entry.parentPath || entry.path, entry.name);
+  const source = await readFile(file, "utf8");
+  assert.ok(!source.includes("/media/original/"), "retired asset reference: " + file);
+  assert.ok(!externalImages.some((pattern) => pattern.test(source)), "external image: " + file);
 }
-for (const file of ["hero.json", "runway-looks.json", "product-photos.json"]) {
-  const data = await json(path.join(staticRoot, file));
-  const visit = (value) => {
-    if (Array.isArray(value)) {
-      value.forEach(visit);
-      return;
-    }
-    if (!value || typeof value !== "object") return;
-    for (const [key, item] of Object.entries(value)) {
-      if (
-        ["image", "preview", "full", "coverImage"].includes(key) &&
-        typeof item === "string"
-      )
-        resourceFile(item);
-      else visit(item);
-    }
-  };
-  visit(data);
-}
-console.log(
-  "PASS: 140 original photo hashes/resources; 6 licensed editorial variants; 9 card/full pairs; 6 model looks; no external image imports.",
-);
+console.log("PASS: retired upstream assets absent, catalog and six original look illustrations resolve, ten licensed editorial variant hashes verified.");

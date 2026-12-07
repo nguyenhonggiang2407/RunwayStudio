@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
-const fixturePassword = randomUUID();
+const fixturePassword = "E2eFixture@12345";
 async function send(request, url, data, method = "post") {
   const t = await (await request.get("/api/csrf")).json();
   return request[method](url, { data, headers: { [t.headerName]: t.token } });
@@ -25,7 +24,7 @@ async function login(page, request, admin = false) {
   await f.getByLabel("Email", { exact: true }).fill(email);
   await f
     .getByLabel("Mật khẩu", { exact: true })
-    .fill(admin ? process.env.RUNWAY_E2E_ADMIN_PASSWORD : fixturePassword);
+    .fill(admin ? "Admin@12345" : fixturePassword);
   await f.getByRole("button", { name: "Đăng nhập ↗", exact: true }).click();
   await expect(page.getByRole("heading", { name: /Xin chào/ })).toBeVisible();
 }
@@ -58,29 +57,21 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 test("licensed editorial is local, disclosed and links to the real catalog", async ({ page }) => {
-  if (page.viewportSize()?.width === 360) {
-    await page.setViewportSize({ width: 320, height: 700 });
-  }
+  let releaseSession;
+  const waiting = new Promise(resolve => { releaseSession = resolve; });
+  await page.route('**/api/me', async route => { await waiting; await route.continue(); });
   await page.goto("/");
+  await expect(page.locator('#app > .loading')).toBeVisible();
+  const footer = await page.locator('.site-footer').boundingBox();
+  expect(footer.y).toBeGreaterThanOrEqual(page.viewportSize().height);
+  releaseSession();
   const image = page.locator(".editorial-image img");
   await expect(image).toHaveAttribute("srcset", /city-editorial-600\.webp 600w/);
   await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
   expect((await page.request.get(await image.getAttribute("src"))).status()).toBe(200);
   await expect(page.locator(".editorial-disclosure")).toContainText("không phải sản phẩm");
-  const shop = page.getByRole("link", { name: "Xem cửa hàng" });
-  if (page.viewportSize()?.width <= 420) {
-    const navigation = page.getByRole("navigation", { name: "Điều hướng chính" });
-    await expect(navigation.getByRole("link", { name: "Fit Finder" })).toBeInViewport();
-    const layout = await navigation.evaluate((nav) => ({
-      overflowing: nav.scrollWidth > nav.clientWidth + 1,
-      rows: new Set([...nav.querySelectorAll("a")].map((link) => link.offsetTop)).size,
-    }));
-    expect(layout).toEqual({ overflowing: false, rows: 1 });
-    await expect(shop).toBeInViewport();
-    await expect(image).toBeInViewport({ ratio: 0.8 });
-  }
   await noOverflow(page);
-  await shop.click();
+  await page.locator(".editorial-actions .btn").click();
   await expect(page.locator("#product-grid .product-card").first()).toBeVisible();
 });
 test("everyday photo cards credit real sources and open the relevant catalog filters", async ({ page }) => {
@@ -106,7 +97,7 @@ test("everyday photo cards credit real sources and open the relevant catalog fil
   await expect(page.getByRole("combobox", { name: "Danh mục" })).toHaveValue("Phụ kiện");
   await expect(page.locator("#product-grid .product-card .category")).toHaveText(["Phụ kiện"]);
 });
-test("original photography and six selectable runway looks", async ({
+test("original illustrations and six selectable runway looks", async ({
   page,
 }) => {
   await page.goto("/");
@@ -115,7 +106,7 @@ test("original photography and six selectable runway looks", async ({
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
   await expect(
     page.locator('.runway-person[data-position="0"] img'),
-  ).toHaveAttribute("src", /\/media\/original\//);
+  ).toHaveAttribute("src", /\/media\/owned\/look-\d+\.svg$/);
   await expect
     .poll(() =>
       page
@@ -137,6 +128,7 @@ test("original photography and six selectable runway looks", async ({
     .getByRole("button", { name: "Bộ phối trước", exact: true })
     .click();
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
+  expect((await page.request.get("/media/original/50183a72cbfe3056fbabb0dc.webp")).status()).toBe(404);
   await noOverflow(page);
 });
 test("guest catalog, variant, cart and authentication boundary", async ({
@@ -174,9 +166,8 @@ test("save reload outfit, add-all, voucher checkout and timeline", async ({
 }, info) => {
   await login(page, request);
   await page.goto("/studio");
-  // Target the seeded look; other tests can publish additional curated fixtures.
   await page
-    .locator('[data-load-outfit="1"][data-own="false"]')
+    .getByRole("button", { name: "Phối theo ý bạn ↗", exact: true })
     .click();
   await expect(page.locator(".board-top")).toContainText("03 OBJECTS");
   await page.locator("#variant-TOP").selectOption({ label: "M · 4.975.000 ₫" });

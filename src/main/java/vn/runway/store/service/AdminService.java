@@ -23,6 +23,7 @@ public class AdminService {
   private final ApprovedMediaService media;
   private final AuditEventRepository events;
   private final InventoryMovementRepository movements;
+  private final OrderReturnRepository returns;
 
   public AdminService(
       CatalogService c,
@@ -33,7 +34,8 @@ public class AdminService {
       CurrentAccount u,
       ApprovedMediaService m,
       AuditEventRepository e,
-      InventoryMovementRepository v) {
+      InventoryMovementRepository v,
+      OrderReturnRepository r) {
     catalog = c;
     orders = o;
     accounts = a;
@@ -43,6 +45,7 @@ public class AdminService {
     media = m;
     events = e;
     movements = v;
+    returns = r;
   }
 
   private long nextId() {
@@ -117,7 +120,7 @@ public class AdminService {
   public Responses.Dashboard dashboard() {
     return new Responses.Dashboard(
         orders.count(),
-        orders.deliveredRevenue(),
+        orders.deliveredRevenue() - returns.simulatedRefunds(),
         orders.countByStatus("PLACED"),
         catalog.products().count(),
         accounts.countByRole("CUSTOMER"),
@@ -125,28 +128,30 @@ public class AdminService {
             .variants()
             .findByStockLessThanEqualOrderByStockAsc(5, PageRequest.of(0, 20))
             .map(catalog::variant)
-            .getContent());
+            .getContent(),
+        returns.countByStatusIn(Set.of("REQUESTED", "APPROVED", "RECEIVED")),
+        returns.simulatedRefunds(),
+        orders.deliveredRevenue());
   }
 
   public Responses.SalesReport sales(LocalDate from, LocalDate to) {
     if (from.isAfter(to) || ChronoUnit.DAYS.between(from, to) > 365)
       throw new BadRequest("Khoảng báo cáo tối đa 366 ngày.");
-    return new Responses.SalesReport(
-        from.toString(),
-        to.toString(),
-        "UTC",
-        orders
-            .sales(
-                from.atStartOfDay(ZoneOffset.UTC).toInstant(),
-                to.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant())
-            .stream()
-            .map(
-                r ->
-                    new Responses.SalesDay(
-                        Objects.toString(r[0]),
-                        ((Number) r[1]).longValue(),
-                        ((Number) r[2]).longValue()))
-            .toList());
+    var start = from.atStartOfDay(ZoneOffset.UTC).toInstant();
+    var end = to.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant();
+    var days = new TreeMap<String, long[]>();
+    for (var row : orders.sales(start, end)) {
+      var values = days.computeIfAbsent(Objects.toString(row[0]), d -> new long[3]);
+      values[0] = ((Number) row[1]).longValue();
+      values[1] = ((Number) row[2]).longValue();
+    }
+    for (var row : returns.refunds(start, end)) {
+      var values = days.computeIfAbsent(Objects.toString(row[0]), d -> new long[3]);
+      values[2] = ((Number) row[1]).longValue();
+    }
+    return new Responses.SalesReport(from.toString(), to.toString(), "UTC",
+        days.entrySet().stream().map(e -> new Responses.SalesDay(e.getKey(), e.getValue()[0],
+            e.getValue()[1] - e.getValue()[2], e.getValue()[1], e.getValue()[2])).toList());
   }
 
   public Responses.Page<Responses.Audit> audit(int p, int s) {
