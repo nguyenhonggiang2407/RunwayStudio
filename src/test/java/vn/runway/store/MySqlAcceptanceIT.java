@@ -185,7 +185,7 @@ class MySqlAcceptanceIT {
             + " values('legacy@example.test','Fixture','not-a-login-hash','CUSTOMER')");
     j.update(
         "insert into products values(991,'legacy','Original name','Áo','Original"
-            + " description','/media/owned/daily-sweat.svg',true)");
+            + " description','/media/original/22d0e352d03845b8182fbe86.webp',true)");
     j.update("insert into variants values(992,991,'M',123000,7,0)");
     j.update(
         "insert into"
@@ -193,8 +193,8 @@ class MySqlAcceptanceIT {
             + " values(1,'legacy-order','Fixture','0912345678','12 Test"
             + " Street','PLACED',123000,30000,153000,UTC_TIMESTAMP(6))");
     j.update(
-        "insert into order_lines(order_id,variant_id,product_name,size,quantity,unit_price)"
-            + " values(1,992,'Original snapshot','M',1,123000)");
+        "insert into order_lines(order_id,variant_id,product_name,size,image,quantity,unit_price)"
+            + " values(1,992,'Original snapshot','M','/media/original/560349d182754492e1a53ab1.webp',1,123000)");
     var f =
         Flyway.configure()
             .dataSource(ds)
@@ -208,6 +208,11 @@ class MySqlAcceptanceIT {
         .isEqualTo(7);
     assertThat(j.queryForObject("select product_name from order_lines", String.class))
         .isEqualTo("Original snapshot");
+    assertThat(j.queryForObject("select image from products where id=991", String.class))
+        .isEqualTo("/media/owned/daily-sweat.svg");
+    assertThat(j.queryForObject("select image from order_lines", String.class))
+        .isEqualTo("/media/owned/daily-sweat.svg");
+    assertThat(j.queryForObject("select unit_price from order_lines", Long.class)).isEqualTo(123000L);
     assertThat(j.queryForObject("select count(*) from order_status_history", Long.class))
         .isEqualTo(1);
     assertThat(j.queryForObject("select discount from shop_orders", Long.class)).isZero();
