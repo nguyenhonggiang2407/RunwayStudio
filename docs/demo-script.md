@@ -7,4 +7,4 @@
 5. **3:15–4:10:** Mở MySqlAcceptanceIT và evidence: ba vòng 10 buyer last-item, retry/cancel race; giải thích khóa và rollback.
 6. **4:10–5:00:** ERD, Flyway, CI config, tests, nguồn tài nguyên và Known Limitations. Nói đúng phần kế thừa, phần nâng cấp, phần chưa deploy.
 
-Dùng dữ liệu giả, không nhập địa chỉ/điện thoại thật vào buổi demo. Admin demo chỉ local. Screenshot có sẵn trong docs/screenshots; video cần quay từ môi trường triển khai thực tế, không dùng ảnh để giả là video.
+Dùng dữ liệu giả, không nhập địa chỉ/điện thoại thật vào buổi demo. Admin demo chỉ local. Ảnh và video cần quay từ đúng revision đang trình diễn; không dùng ảnh để giả là video.

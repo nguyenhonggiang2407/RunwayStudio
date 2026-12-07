@@ -1,5 +1,7 @@
 # Validation
 
+> Các báo cáo dưới đây là lịch sử, không xác minh bản thay media hiện tại. Ảnh cũ đã loại khỏi cây nguồn, chỉ còn ở revision cũ. Xem [MEDIA_REMEDIATION](MEDIA_REMEDIATION.md).
+
 ## 04/11/2026 — licensed editorial and portfolio review
 
 The new homepage City Notes uses one real photograph under the Pexels License. The original catalog, six-look controls, Java services, seed data and schemas are unchanged. [Media license record](MEDIA_LICENSES.md).

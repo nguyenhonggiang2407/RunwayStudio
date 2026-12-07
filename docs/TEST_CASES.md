@@ -35,7 +35,7 @@ Các test boundary size là parameterized với giá trị ngay dưới/đúng n
 - Scene hotspot → dialog variant → add cart → Fit Finder Giày 25.5 cm → size 41 và disclaimer.
 - UI admin login → draft editor → tọa độ keyboard → save/draft 404 public → publish → scene public.
 
-Mỗi luồng kiểm tra horizontal overflow và lỗi JavaScript `pageerror`. Screenshot ở docs/screenshots là screenshot Chromium thật, không mockup. Không coi 12 luồng này là audit a11y đầy đủ hoặc kiểm thử mọi trình duyệt. Không tuyên bố Lighthouse score từ ảnh chụp.
+Mỗi luồng kiểm tra horizontal overflow và lỗi JavaScript `pageerror`. Ảnh mới được ghi từ Chromium chạy app và lưu dưới dạng artifact CI; không dùng ảnh giả. Không coi 12 luồng này là audit a11y đầy đủ hoặc kiểm thử mọi trình duyệt. Không tuyên bố Lighthouse score từ ảnh chụp.
 
 ## Security / config
 
