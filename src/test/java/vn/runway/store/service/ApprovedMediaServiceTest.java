@@ -15,12 +15,8 @@ class ApprovedMediaServiceTest {
   private final ApprovedMediaService media = new ApprovedMediaService(new ObjectMapper());
 
   @Test
-  void manifestListedPhotoCanBeUsedForProductsAndAdminScenes() {
-    String photo =
-        media.available().stream()
-            .filter(path -> path.startsWith("/media/original/"))
-            .findFirst()
-            .orElseThrow();
+  void ownedIllustrationCanBeUsedForProductsAndAdminScenes() {
+    String photo = media.available().get(0);
     assertThatCode(() -> media.validate(photo)).doesNotThrowAnyException();
     try (var factory = Validation.buildDefaultValidatorFactory()) {
       var request = new Requests.ProductInput("Photo product", "photo-product", "Áo", "", photo, true);
@@ -42,6 +38,7 @@ class ApprovedMediaServiceTest {
   @ValueSource(
       strings = {
         "/media/original/not-listed.jpg",
+        "/media/original/50183a72cbfe3056fbabb0dc.webp",
         "/media/owned/not-existing.svg",
         "/media/original/../owned/scene-city.svg",
         "/media/original/%2e%2e/owned/scene-city.svg",
@@ -57,6 +54,7 @@ class ApprovedMediaServiceTest {
   @ParameterizedTest
   @ValueSource(
       strings = {
+        "/media/original/50183a72cbfe3056fbabb0dc.webp",
         "/media/original/../owned/scene-city.svg",
         "/media/original/%2e%2e/owned/scene-city.svg",
         "/media/original/nested/photo.jpg",

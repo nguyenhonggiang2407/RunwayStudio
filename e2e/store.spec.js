@@ -67,7 +67,7 @@ test("licensed editorial is local, disclosed and links to the real catalog", asy
   await page.locator(".editorial-actions .btn").click();
   await expect(page.locator("#product-grid .product-card").first()).toBeVisible();
 });
-test("original photography and six selectable runway looks", async ({
+test("original illustrations and six selectable runway looks", async ({
   page,
 }) => {
   await page.goto("/");
@@ -76,7 +76,7 @@ test("original photography and six selectable runway looks", async ({
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
   await expect(
     page.locator('.runway-person[data-position="0"] img'),
-  ).toHaveAttribute("src", /\/media\/original\//);
+  ).toHaveAttribute("src", /\/media\/owned\/look-\d+\.svg$/);
   await expect
     .poll(() =>
       page
@@ -98,6 +98,7 @@ test("original photography and six selectable runway looks", async ({
     .getByRole("button", { name: "Bộ phối trước", exact: true })
     .click();
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
+  expect((await page.request.get("/media/original/50183a72cbfe3056fbabb0dc.webp")).status()).toBe(404);
   await noOverflow(page);
 });
 test("guest catalog, variant, cart and authentication boundary", async ({
