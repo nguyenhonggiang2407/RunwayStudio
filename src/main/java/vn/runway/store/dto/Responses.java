@@ -136,7 +136,14 @@ public final class Responses {
 
   public record OrderEvent(String status, Instant createdAt) {}
 
-  public record OrderDetail(Order order, List<OrderLine> items, List<OrderEvent> history) {}
+  public record OrderDetail(Order order, List<OrderLine> items, List<OrderEvent> history,
+      ReturnDetail returnRequest) {}
+
+  public record ReturnEvent(String action, String status, String note, Instant createdAt) {}
+
+  public record ReturnDetail(Long id, Long orderId, String status, String reason,
+      String reviewNote, long refundAmount, String refundMode, Instant requestedAt,
+      Instant updatedAt, List<ReturnEvent> events) {}
 
   public record Promotion(
       Long id,
@@ -158,9 +165,13 @@ public final class Responses {
       long pending,
       long products,
       long customers,
-      List<Variant> lowStock) {}
+      List<Variant> lowStock,
+      long returnPending,
+      long simulatedRefunds,
+      long grossRevenue) {}
 
-  public record SalesDay(String date, long orders, long revenue) {}
+  public record SalesDay(String date, long orders, long revenue, long grossRevenue,
+      long simulatedRefunds) {}
 
   public record SalesReport(String from, String to, String timezone, List<SalesDay> days) {}
 

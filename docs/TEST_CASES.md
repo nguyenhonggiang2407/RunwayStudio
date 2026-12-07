@@ -2,7 +2,7 @@
 
 ## Java/H2
 
-`./mvnw clean verify` chạy test không cần DB ngoài. Mỗi test ghi dùng transaction rollback; H2 được tạo từ Flyway V1–V3 và Hibernate validate.
+`./mvnw clean verify` chạy test không cần DB ngoài. Mỗi test ghi dùng transaction rollback. Flyway V1–V6 tạo schema H2 trước khi Hibernate kiểm tra.
 
 | Suite | Phạm vi |
 |---|---|
@@ -40,3 +40,8 @@ Mỗi luồng kiểm tra horizontal overflow và lỗi JavaScript `pageerror`. S
 ## Security / config
 
 Maven dependency list → `python3 tools/dependency_audit.py --fail-on-high`. Báo raw findings và triage đúng version/ngày hết hạn. `npm audit --audit-level=high`; Gitleaks dir scan working tree có redact. CI lưu report trên GitHub khi được push, nhưng workflow trong ZIP không tự chứng minh một CI run đã thành công.
+
+
+## Trả hàng
+
+ReturnIntegrationTest kiểm tra owner/role/CSRF, trạng thái, snapshot, retry, phí giao và báo cáo sau hoàn mô phỏng. MySqlAcceptanceIT bổ sung concurrency request/receipt/refund, decision race và rollback nhiều dòng. Tiêu chí và ranh giới tại [RETURNS.md](RETURNS.md).

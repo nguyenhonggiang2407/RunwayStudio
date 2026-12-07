@@ -74,4 +74,34 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --redact --no-banner
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --config /repo/.gitleaks.toml --redact=100 --no-banner
+
+  container-smoke:
+    needs: [java-browser, mysql, secrets]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate disposable local demo credentials
+        shell: bash
+        run: |
+          for key in DB_PASSWORD MYSQL_ROOT_PASSWORD RUNWAY_ADMIN_PASSWORD RUNWAY_CUSTOMER_PASSWORD; do
+            fixture_secret="$(openssl rand -hex 24)"
+            echo "::add-mask::$fixture_secret"
+            printf '%s=%s\n' "$key" "$fixture_secret" >> "$GITHUB_ENV"
+          done
+      - name: Build and start the isolated Compose demo
+        run: docker compose -p runway-ci -f compose.yaml -f compose.demo.yaml up --build --wait --wait-timeout 180
+      - name: Verify container health and packaged resources
+        run: python3 tools/verify-container.py
+      - name: Capture disposable container logs
+        if: always()
+        run: docker compose -p runway-ci -f compose.yaml -f compose.demo.yaml logs --no-color > compose-smoke.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-smoke-evidence
+          path: compose-smoke.log
+      - name: Remove only the disposable CI stack
+        if: always()
+        run: docker compose -p runway-ci -f compose.yaml -f compose.demo.yaml down --volumes

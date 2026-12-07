@@ -21,13 +21,18 @@ async function verifyOwned(uri) {
   assert.match(data, /<svg\b/);
 }
 assert.equal(licensed.licenseUrl, "https://www.pexels.com/license/");
-assert.equal(licensed.files.length, 2);
+assert.equal(licensed.files.length, 6);
 for (const file of licensed.files) {
-  assert.match(file.path, /^\/media\/licensed\/[a-z0-9-]+\.webp$/);
+  assert.match(file.path, /^\/media\/licensed\/[a-z0-9-]+\.(?:webp|avif)$/);
   const bytes = await readFile(path.join(staticRoot, "." + file.path));
   assert.equal(bytes.length, file.bytes);
-  assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
-  assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  if (file.path.endsWith(".avif")) {
+    assert.equal(bytes.toString("ascii", 4, 8), "ftyp");
+    assert.equal(bytes.toString("ascii", 8, 12), "avif");
+  } else {
+    assert.equal(bytes.toString("ascii", 0, 4), "RIFF");
+    assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
+  }
   assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256);
 }
 assert.ok(!(await readdir(path.join(staticRoot, "media"))).includes("original"));
@@ -61,4 +66,4 @@ for (const entry of await readdir(staticRoot, { recursive: true, withFileTypes: 
   assert.ok(!source.includes("/media/original/"), "retired asset reference: " + file);
   assert.ok(!externalImages.some((pattern) => pattern.test(source)), "external image: " + file);
 }
-console.log("PASS: retired upstream assets absent, catalog and six original look illustrations resolve, two licensed editorial hashes verified.");
+console.log("PASS: retired upstream assets absent, catalog and six original look illustrations resolve, six licensed editorial variant hashes verified.");

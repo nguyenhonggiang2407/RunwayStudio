@@ -1,6 +1,8 @@
 package vn.runway.store.service;
 
 import jakarta.servlet.http.HttpSession;
+import java.io.*;
+import java.security.*;
 import java.util.*;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ public class OrderService {
   private final InventoryService inventory;
   private final PromotionService promotions;
   private final CartService carts;
+  private final ReturnService returns;
 
   public OrderService(
       AccountRepository a,
@@ -43,7 +46,8 @@ public class OrderService {
       OrderStatusHistoryRepository h,
       InventoryService i,
       PromotionService promo,
-      CartService c) {
+      CartService c,
+      ReturnService r) {
     accounts = a;
     products = p;
     variants = v;
@@ -53,6 +57,7 @@ public class OrderService {
     inventory = i;
     promotions = promo;
     carts = c;
+    returns = r;
   }
 
   public record CheckoutResult(ShopOrder order, boolean created) {}
@@ -61,7 +66,7 @@ public class OrderService {
   public CheckoutResult checkoutCart(Account buyer, HttpSession s, Requests.Checkout input) {
     accounts.lockById(buyer.id).orElseThrow(() -> new Missing("Tài khoản không tồn tại."));
     var old = orders.findByRequestKey(buyer.id + ":" + input.requestId());
-    if (old.isPresent()) return new CheckoutResult(old.get(), false);
+    if (old.isPresent()) return replay(old.get(), input);
     var result = checkout(buyer, carts.values(s), input);
     if (result.created()) carts.clear(s);
     return result;
@@ -72,7 +77,7 @@ public class OrderService {
     accounts.lockById(buyer.id).orElseThrow(() -> new Missing("Tài khoản không tồn tại."));
     String key = buyer.id + ":" + input.requestId();
     var old = orders.findByRequestKey(key);
-    if (old.isPresent()) return new CheckoutResult(old.get(), false);
+    if (old.isPresent()) return replay(old.get(), input);
     if (cart.isEmpty() || cart.size() > 50)
       throw new BadRequest("Giỏ hàng trống hoặc vượt giới hạn.");
     var snapshots = new ArrayList<OrderLine>();
@@ -102,6 +107,7 @@ public class OrderService {
     var o = new ShopOrder();
     o.accountId = buyer.id;
     o.requestKey = key;
+    o.requestPayloadHash = checkoutPayloadHash(input);
     o.recipient = input.recipient().strip();
     o.phone = input.phone();
     o.address = input.address().strip();
@@ -121,6 +127,33 @@ public class OrderService {
     event(o, buyer.id);
     orders.flush();
     return new CheckoutResult(o, true);
+  }
+
+  private CheckoutResult replay(ShopOrder order, Requests.Checkout input) {
+    // Orders placed before the migration have no fingerprint of the submitted payload.
+    if (order.requestPayloadHash != null
+        && !order.requestPayloadHash.equals(checkoutPayloadHash(input))) {
+      throw new CheckoutRequestConflict();
+    }
+    return new CheckoutResult(order, false);
+  }
+
+  private String checkoutPayloadHash(Requests.Checkout input) {
+    try {
+      var digest = MessageDigest.getInstance("SHA-256");
+      try (var fields =
+          new DataOutputStream(new DigestOutputStream(OutputStream.nullOutputStream(), digest))) {
+        // The validated strings are short, and writeUTF prefixes each field with its byte length.
+        fields.writeUTF(input.recipient().strip());
+        fields.writeUTF(input.phone());
+        fields.writeUTF(input.address().strip());
+        fields.writeUTF(Objects.toString(input.note(), ""));
+        fields.writeUTF(Objects.toString(PromotionService.normalizeCode(input.voucherCode()), ""));
+      }
+      return HexFormat.of().formatHex(digest.digest());
+    } catch (NoSuchAlgorithmException | IOException e) {
+      throw new IllegalStateException("Cannot fingerprint checkout payload", e);
+    }
   }
 
   private void event(ShopOrder o, Long actor) {
@@ -146,6 +179,12 @@ public class OrderService {
 
   @Transactional(readOnly = true)
   public Responses.OrderDetail detail(ShopOrder o) {
+    return detail(o, lines.findByOrderIdOrderByIdAsc(o.id),
+        history.findByOrderIdOrderByIdAsc(o.id), returns.forOrder(o.id));
+  }
+
+  private Responses.OrderDetail detail(ShopOrder o, List<OrderLine> orderLines,
+      List<OrderStatusHistory> orderHistory, Responses.ReturnDetail returnRequest) {
     return new Responses.OrderDetail(
         new Responses.Order(
             o.id,
@@ -160,15 +199,16 @@ public class OrderService {
             o.total,
             o.promotionCode,
             o.createdAt),
-        lines.findByOrderIdOrderByIdAsc(o.id).stream()
+        orderLines.stream()
             .map(
                 l ->
                     new Responses.OrderLine(
                         l.id, l.variantId, l.productName, l.size, l.image, l.quantity, l.unitPrice))
             .toList(),
-        history.findByOrderIdOrderByIdAsc(o.id).stream()
+        orderHistory.stream()
             .map(e -> new Responses.OrderEvent(e.status, e.createdAt))
-            .toList());
+            .toList(),
+        returnRequest);
   }
 
   @Transactional(readOnly = true)
@@ -182,8 +222,21 @@ public class OrderService {
     var p =
         PageRequest.of(
             page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending()));
-    return Responses.Page.of(
-        (admin ? orders.findAll(p) : orders.findByAccountId(a.id, p)).map(this::detail));
+    var result = admin ? orders.findAll(p) : orders.findByAccountId(a.id, p);
+    if (result.isEmpty())
+      return new Responses.Page<>(List.of(), result.getNumber(), result.getSize(),
+          result.getTotalElements(), result.getTotalPages());
+    var ids = result.stream().map(o -> o.id).toList();
+    var orderLines = new HashMap<Long, List<OrderLine>>();
+    for (var line : lines.findByOrderIdInOrderByIdAsc(ids))
+      orderLines.computeIfAbsent(line.orderId, id -> new ArrayList<>()).add(line);
+    var orderHistory = new HashMap<Long, List<OrderStatusHistory>>();
+    for (var event : history.findByOrderIdInOrderByIdAsc(ids))
+      orderHistory.computeIfAbsent(event.orderId, id -> new ArrayList<>()).add(event);
+    var returnRequests = returns.forOrders(ids);
+    return Responses.Page.of(result.map(o -> detail(o,
+        orderLines.getOrDefault(o.id, List.of()), orderHistory.getOrDefault(o.id, List.of()),
+        returnRequests.get(o.id))));
   }
 
   @Transactional

@@ -6,7 +6,7 @@
   "licenseUrl": "https://www.pexels.com/license/",
   "use": "Editorial fashion inspiration. Does not depict or endorse any specific catalog product. No product mapping.",
   "photographyEvidence": "Source page lists Canon EOS Rebel T6i, photo taken 2019-07-21 and uploaded 2019-10-22.",
-  "transform": "Pexels CDN resize and WebP encoding only; no generated content or alteration to people/clothing.",
+  "transform": "Existing Pexels CDN WebP variants retained. Additional 800x1200 WebP resized locally from the licensed 1200x1800 variant with Pillow LANCZOS, quality82/method6. No change to person or clothing. AVIF responsive variants encoded from the same retained source; WebP fallback preserved.",
   "files": [
     {
       "path": "/media/licensed/city-editorial-600.webp",
@@ -23,6 +23,46 @@
       "bytes": 264588,
       "sha256": "b9d4759f8a48d2ef8bfcdce5841f321772ab2d071e20dcb6552f8bbf7d371e02",
       "downloadUrl": "https://images.pexels.com/photos/3116018/pexels-photo-3116018.jpeg?auto=compress&cs=tinysrgb&w=1200&fm=webp"
+    },
+    {
+      "path": "/media/licensed/city-editorial-800.webp",
+      "width": 800,
+      "height": 1200,
+      "bytes": 142864,
+      "sha256": "22cad2b73f394de2c9888e9c701ca6f2d75598f502f6a7b2c244a4011b886346",
+      "derivedFrom": "/media/licensed/city-editorial-1200.webp",
+      "derivedOn": "2026-12-07"
+    },
+    {
+      "path": "/media/licensed/city-editorial-600.avif",
+      "width": 600,
+      "height": 900,
+      "bytes": 50909,
+      "sha256": "71218f10d1055e9cfc2d010178ff7a9d94efb285ec155416b06eec7624151347",
+      "derivedFrom": "/media/licensed/city-editorial-1200.webp",
+      "derivedOn": "2026-12-07",
+      "encoding": "Pillow AVIF quality55/speed6, LANCZOS resize"
+    },
+    {
+      "path": "/media/licensed/city-editorial-800.avif",
+      "width": 800,
+      "height": 1200,
+      "bytes": 80391,
+      "sha256": "dbe92dc2bc986798d05db4d90b9fe73015a0cc5c81ad4589c4ad6f1efe0bea5d",
+      "derivedFrom": "/media/licensed/city-editorial-1200.webp",
+      "derivedOn": "2026-12-07",
+      "encoding": "Pillow AVIF quality55/speed6, LANCZOS resize"
+    },
+    {
+      "path": "/media/licensed/city-editorial-1200.avif",
+      "width": 1200,
+      "height": 1800,
+      "bytes": 151381,
+      "sha256": "2c16d5f416d433ea05d3d0715cc40cdb4796a0d3855f3e24ed88627392e128c8",
+      "derivedFrom": "/media/licensed/city-editorial-1200.webp",
+      "derivedOn": "2026-12-07",
+      "encoding": "Pillow AVIF quality55/speed6, LANCZOS resize"
     }
-  ]
+  ],
+  "derivativeReviewedOn": "2026-12-07"
 }
