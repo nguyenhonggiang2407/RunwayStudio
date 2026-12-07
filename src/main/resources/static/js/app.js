@@ -75,6 +75,20 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.catalogPage !== undefined)
     return busy(b, () => filterProducts(Number(b.dataset.catalogPage)));
+  if (b.dataset.customerOrderPage !== undefined) {
+    state.customerOrdersPage = Number(b.dataset.customerOrderPage);
+    return busy(b, async () => {
+      await orderList();
+      document.querySelector('[aria-label="Trang đơn hàng của bạn"] button:not(:disabled)')?.focus();
+    });
+  }
+  if (b.dataset.adminOrderPage !== undefined) {
+    state.adminOrdersPage = Number(b.dataset.adminOrderPage);
+    return busy(b, async () => {
+      await admin();
+      document.querySelector('[aria-label="Trang đơn hàng quản trị"] button:not(:disabled)')?.focus();
+    });
+  }
   if (b.dataset.saveProduct)
     return busy(b, async () => {
       if (!state.me) {
@@ -195,7 +209,9 @@ document.addEventListener("submit", (e) => {
     ].includes(f.id) &&
     !f.dataset.product &&
     !f.dataset.editVariant &&
-    !f.dataset.addVariant
+    !f.dataset.addVariant &&
+    !f.dataset.requestReturn &&
+    !f.dataset.reviewReturn
   )
     return;
   e.preventDefault();
@@ -204,7 +220,21 @@ document.addEventListener("submit", (e) => {
   busy(
     e.submitter || f.querySelector("button[type=submit],button:not([type])"),
     async () => {
-      if (f.id === "login-form") {
+      if (f.dataset.requestReturn || f.dataset.reviewReturn) {
+        const orderId = f.dataset.requestReturn || f.dataset.reviewReturn;
+        for (const key of ["reason", "note"]) {
+          if (key in data) data[key] = data[key].trim();
+        }
+        if (f.dataset.reviewReturn && data.action === "RECEIVE" &&
+            !confirm("Đã nhận và kiểm tra đủ toàn bộ hàng trả? Xác nhận sẽ hoàn tồn kho.")) return;
+        await send(f.dataset.reviewReturn
+          ? `/api/admin/orders/${orderId}/return`
+          : `/api/orders/${orderId}/return`, data, f.dataset.reviewReturn ? "PUT" : "POST");
+        if (f.dataset.reviewReturn) await admin();
+        else await orderList();
+        document.getElementById(`order-${orderId}`)?.focus();
+        toast("Đã lưu yêu cầu trả hàng. Hoàn tiền chỉ là mô phỏng.");
+      } else if (f.id === "login-form") {
         await send("/api/login", data);
         resetCsrf();
         location.href = safeNext();

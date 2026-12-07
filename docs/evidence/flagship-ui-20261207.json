@@ -1,0 +1,149 @@
+{
+  "date": "2026-12-07",
+  "base": "cc188d8fde139b8b67d676c1adbbd365f2791105",
+  "scope": "Local disposable applications. No public hosting, real customers or production database tested.",
+  "sourceHashMethod": "SHA256 UTF8 CRLF normalized to LF",
+  "sourceHashes": {
+    "src/main/resources/static/css/app.css": "6b17db128fe7ca5c8b3c269a21b58295d9df706af0ef38c2e8850d6d6ce242c3",
+    "src/main/resources/static/css/photography.css": "8ce1832d4bd0f42be754b5d8f42d3465ee71e57d296802a95dc239638dbcdd21",
+    "src/main/resources/static/index.html": "bc624fb25a6ba6c06bf1770b407fa9dd0c574d4b4bf28fe313696fcd3690266a",
+    "src/main/resources/static/js/app.js": "21ee7df9428f141ecb9c99d0266b481968cd50011a4475a53f2eade763b98ab8",
+    "src/main/resources/static/js/core/paging.js": "f08ad6e6ded014578bd2fcbbaaf7502e74e8d7b3e1b05cc508ebf2cabecff0cc",
+    "src/main/resources/static/js/pages/admin.js": "0001320b1487c437422af336867999de78728df8116b24c35637fde94827f152",
+    "src/main/resources/static/js/pages/catalog.js": "8710dadb5f9a30c2f17677aac44ec2094d3e23d02ef63ed81f4fd361d0aa8dd9",
+    "src/main/resources/static/js/pages/commerce.js": "1665144db2f6eec2618dc61e632d205258f974081cbb7a1a5189421cff1f127b",
+    "src/main/resources/static/js/pages/returns.js": "3b183a61096d5a9f66f35e7e0b5123d15330fc30d4e21666dd8581bfa7c402f8",
+    "src/main/resources/static/js/pages/runway.js": "c02c71e03306d2792b43a2c8d9710672107b2802a3157c054c49a6be0861f44b"
+  },
+  "accessibility": {
+    "timestamp": "2026-12-07T12:45:26.659Z",
+    "tool": "@axe-core/playwright4.14.1, Playwright1.56.1 bundled Chromium",
+    "scope": "Rendered anonymous local routes; default axe rules. Automated scans are not a complete WCAG conformance assessment.",
+    "audits": [
+      {
+        "name": "runway-shop-desktop",
+        "url": "http://127.0.0.1:4187/shop",
+        "violations": [],
+        "passes": 40,
+        "incomplete": 2,
+        "pageErrors": [],
+        "visual": {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "runway-shop-mobile",
+        "url": "http://127.0.0.1:4187/shop",
+        "violations": [],
+        "passes": 40,
+        "incomplete": 2,
+        "pageErrors": [],
+        "visual": {
+          "width": 390,
+          "scrollWidth": 390,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "runway-home-desktop",
+        "url": "http://127.0.0.1:4187/",
+        "scannedAt": "2026-12-07T12:45:40.31Z",
+        "violations": [],
+        "passes": 39,
+        "incomplete": 2,
+        "pageErrors": [],
+        "visual": {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "overflow": false,
+          "brokenImages": []
+        }
+      },
+      {
+        "name": "runway-home-mobile",
+        "url": "http://127.0.0.1:4187/",
+        "scannedAt": "2026-12-07T12:45:50.355Z",
+        "violations": [],
+        "passes": 39,
+        "incomplete": 2,
+        "pageErrors": [],
+        "visual": {
+          "width": 390,
+          "scrollWidth": 390,
+          "overflow": false,
+          "brokenImages": []
+        }
+      }
+    ],
+    "conditions": {
+      "headless": true,
+      "reducedMotion": "reduce",
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 1000
+        },
+        {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        }
+      ],
+      "axeEngine": {
+        "name": "axe-core",
+        "version": "4.14.1"
+      },
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.7390.37 Safari/537.36",
+      "note": "Anonymous local seeded demo; default axe rules. Automated testing does not establish complete WCAG conformance. Six detail/gallery/shop entries retained from the final full run; four homepage entries rerun after final ARIA role fixes."
+    },
+    "interactionChecks": [
+      {
+        "name": "gallery zoom + keyboard pan + Escape",
+        "viewport": "desktop 1440x1000",
+        "passed": true,
+        "focusedStage": true,
+        "scrollLeft": 40,
+        "scrollWidth": 2367,
+        "clientWidth": 1440
+      },
+      {
+        "name": "gallery zoom + keyboard pan + Escape",
+        "viewport": "mobile 390x844",
+        "passed": true,
+        "focusedStage": true,
+        "scrollLeft": 40,
+        "scrollWidth": 643,
+        "clientWidth": 390
+      }
+    ]
+  },
+  "browser": {
+    "chromium": {
+      "startTime": "2026-12-07T12:37:53.071Z",
+      "duration": 355521.479,
+      "expected": 22,
+      "skipped": 2,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cross": {
+      "startTime": "2026-12-07T12:46:13.412Z",
+      "duration": 103979.27500000001,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "backend": {
+    "returnFeatureJava": 110,
+    "mysql": 11,
+    "postBatchTargeted": 49,
+    "newPageTests": 5
+  }
+}
