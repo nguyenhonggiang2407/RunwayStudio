@@ -167,6 +167,7 @@ test("save reload outfit, add-all, voucher checkout and timeline", async ({
   await login(page, request);
   await page.goto("/studio");
   await page
+    .locator('article').filter({ has: page.getByRole('heading', { name: 'The Everyday Edit', exact: true }) })
     .getByRole("button", { name: "Phối theo ý bạn ↗", exact: true })
     .click();
   await expect(page.locator(".board-top")).toContainText("03 OBJECTS");

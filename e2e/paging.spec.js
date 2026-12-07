@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-const prefix = "Paging Fixture";
+// Keep this catalog namespace separate from order-pagination fixtures.
+const prefix = "Catalog Paging Fixture";
 const password = "PagingFixture@12345";
 let adminApi;
 let publicOutfit;
@@ -28,7 +29,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   for (let i = products.length + 1; i <= 65; i++) {
     const number = String(i).padStart(3, "0");
     const product = await send(adminApi, "/api/admin/products", {
-      name: `${prefix} ${number}`, slug: `paging-fixture-${number}`, category: "Áo",
+      name: `${prefix} ${number}`, slug: `catalog-paging-fixture-${number}`, category: "Áo",
       description: "Isolated browser fixture", image: "/media/owned/essential-tee.svg", active: true,
     });
     const variant = await send(adminApi, `/api/admin/products/${product.id}/variants`, {
@@ -128,7 +129,7 @@ test("Admin product search resets page and reaches records beyond the old 60 cap
     await expect(pages).toContainText(`Trang ${n}/6`);
   }
   await expect(page.locator(".admin-product summary").filter({ hasText: lastFixture.name })).toBeVisible();
-  await form.getByLabel("Tìm sản phẩm quản trị").fill(`${prefix} 001`);
+  await form.getByLabel("Tìm sản phẩm quản trị").fill(firstFixture.name);
   await form.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
   await expect(pages).toContainText("1 kết quả · Trang 1/1");
   await expect(pages.getByRole("button", { name: "Tiếp →", exact: true })).toBeDisabled();
