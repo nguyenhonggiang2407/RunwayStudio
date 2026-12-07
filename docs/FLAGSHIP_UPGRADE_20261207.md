@@ -18,7 +18,7 @@ Khách và admin duyệt đơn12 dòng/trang bằng API đã có, truy cập đ�
 | MySQL8.4.13 dùng riêng |11 đạt, gồm cạnh tranh10 request/receive/refund, race approve-reject, rollback và schema legacy→V6|
 | Hồi quy đọc batch |49 đạt, gồm5 ca mới kiểm tra số lần đọc không tăng theo page1/12/60|
 | Chromium thực |22 đạt trên1440/390/360;2 lượt mốc61 đơn bỏ qua ở mobile vì đã chạy desktop|
-| Media /syntax/import |npm run check, minh họa nội bộ và checksum2 ảnh Pexels|
+| Media /syntax/import |npm run check, minh họa nội bộ và checksum các biến thể của cùng ảnh Pexels|
 
 Backend feature evidence: `docs/evidence/returns-verification-20261207.json`. Full browser trên jar repackaged + static source tại loopback, H2 in-memory; không dùng database hoặc tài khoản thật. CI đúng commit, cross-browser, axe và Lighthouse được ghi bổ sung khi hoàn tất. Không cộng các bộ có test trùng để tạo tổng mới.
 
@@ -33,3 +33,11 @@ V6 additive, giữ nguyênV1–V5. Snapshot/backup staging trước migration. S
 ## Giới hạn thật
 
 Không có payment gateway/intent/webhook; COD và hoàn tiền mô phỏng. Chưa có partial return, exchange, thời hạn return hoặc logistics thực. Spring Boot3.5 vẫn là rủi ro vòng đời; Flyway cảnh báo support MySQL được kiểm chứng tới8.1 dù acceptance8.4.13 đạt. Scan dependency chưa phải tuyên bố không có lỗ hổng. PWA, ML/AR, wardrobe đa layer tự do và các hạng mục Master Prompt khác chưa hoàn tất. Không tự chấm100/100; không khẳng định production-ready. Demo public hiện tại và dữ liệu production không được thay đổi bởi kiểm thử local.
+
+## Hiệu năng và đóng gói
+
+Lighthouse13.7.0 / Chrome158, mobile412px/DPR1.75, cache lạnh, simulated RTT150ms/1.638Mbps/CPU4×: Performance98, Accessibility100, Best Practices100, SEO100; LCP2.331s, CLS0, TBT0ms. Đây là phép đo local, chưa đo field INP hay hosting public. Benchmark2979; không so nhân quả với lượt đầu có tốc độ máy khác.
+
+Homepage khám phá ảnh sớm bằng script nhỏ cùng domain, chỉ preload tại trang chủ; checkout không tải ảnh editorial. AVIF600/800/1200 với WebP dự phòng, nguồn gốc và disclosure giữ nguyên. File800AVIF80391byte thay cho142864WebP hoặc264588file1200; không cắt/đổi người hoặc trang phục. Ở390/1440 chỉ một request cho ảnh được chọn. Khối loading giữ chỗ ngoài màn hình đầu để footer không nhảy khi session/catalog đến muộn; regression giữ API lại kiểm chứng cả ba viewport.
+
+Ảnh và metrics: `docs/evidence/performance-20261207.json`, `MEDIA_LICENSES.md`. Bộ3 browser kiểm tra loading/ảnh mới đã đạt. Docker Compose có job CI riêng build/start stack MySQL demo, kiểm tra readiness/catalog và fileAVIF đã đóng gói; chỉ tính PASS khi job thực hoàn tất. Không dùng kiểm tra JAR local thay cho chứng cứ Docker.

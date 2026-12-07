@@ -62,3 +62,7 @@ CI tạo MySQL service riêng; cùng tài khoản test có quyền trên cả ha
 Gắn version JAR/image và backup trước thay đổi schema. Verify DB, build, smoke và snapshot. Với thay đổi code không đổi schema, có thể quay về artifact tương thích trước đó. Với V2/V3 đã áp dụng, không chạy ứng dụng cũ dựa trên giả định tự động rollback DB; khôi phục backup và artifact khớp khi cần.
 
 Bản Java chưa được deploy tới host public trong bàn giao này. Sites đã dùng cho demo JavaScript trước đó chạy Workers, không host JVM/Spring Boot trực tiếp. Không gọi bản demo đó là host của JAR mới. Chọn VPS/container/JVM host phù hợp trước bước triển khai thực tế; không cần tích hợp thanh toán thật để demo COD.
+
+## CI cho Compose demo
+
+Job `container-smoke` chạy sau Java/browser, MySQL và secrets. Nó sinh4 mật khẩu fixture ngẫu nhiên có mask, chạy `docker compose -p runway-ci -f compose.yaml -f compose.demo.yaml up --build --wait --wait-timeout 180`, rồi `python3 tools/verify-container.py`. Chỉ public loopback8080, không nối production. Sau khi lưu log, xóa đúng stack/volume dùng một lần của job. Kiểm tra xác nhận health, catalog thật trong database demo và checksum/MIME của file AVIF trong image; không chứng minh traffic/capacity hoặc public TLS.
