@@ -1,0 +1,17 @@
+title = "RunwayStudio secret scanning"
+
+[extend]
+useDefault = true
+
+# Reviewed source-file SHA-256 evidence, not authentication credentials.
+# Each digest was recomputed from manifest sourceCommit 9df415c (CRLF -> LF).
+# See docs/evidence/secret-scan-classification-20261207.json.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "Exact verified source checksums in the returns verification manifest"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(?:^|/)docs/evidence/returns-verification-20261207[.]json$''']
+regexes = ['''^(?:f7e594d15143a60745a32c5b2c2f2de22d9998ec44a679dfaa6a0468ca902291|4c803130bb9d97d2559ffce0ad085ba62afcb6b6bd152407bb701e2ec4523d00)$''']
