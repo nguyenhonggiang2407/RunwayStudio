@@ -8,6 +8,10 @@
 
 Ảnh **City Notes** mới trên trang chủ là ảnh chụp thật được cấp phép từ Jonnas Duarte / Pexels, lưu local dạng WebP responsive. [Nguồn, điều kiện và checksum](docs/MEDIA_LICENSES.md). Catalog, sáu look và ba scene dùng minh họa vector; ảnh editorial không đại diện cho sản phẩm. Các ảnh upstream chưa xác minh quyền không còn trong cây nguồn của bản này.
 
+## Video demo
+
+[Xem hoặc tải MP4 1080p](docs/demo/runwaystudio-1080p.mp4) · 76 giây quay ứng dụng chạy cục bộ trên nhánh #22: phối đồ, lưu outfit, thêm giỏ, áp mã và đặt COD với dữ liệu giả. Không gửi đơn thật.
+
 ## Live Demo
 
 Demo công khai có thể đang ở revision cũ, không phải bằng chứng cho bản thay media này. Mở [Runway Studio trên Render](https://runwaystudio-portfolio-demo.onrender.com) để khám phá cửa hàng, Outfit Studio và Shop The Scene. Đăng ký một tài khoản khách mới để thử giỏ hàng và checkout COD bằng thông tin giả; mật khẩu **local demo** bên dưới không dùng được trên bản public.
