@@ -15,6 +15,6 @@ Reviewed on **3 November 2026**. This is a separate addition to the inherited me
 
 ## Remaining media review
 
-The original 140 images, nine product mappings and six-look controls are preserved unchanged. Their checksums establish provenance only. An upstream license covering those photos is still unconfirmed; see [ATTRIBUTION](ATTRIBUTION.md) and [third-party notices](../THIRD_PARTY_NOTICES.md). This change must not be described as a fully licensed catalog or a complete photography replacement.
+The candidate retires all 140 upstream files from the static runtime, keeps the historical manifest, and replaces the catalog and six look images with local SVG illustrations. See [ATTRIBUTION](ATTRIBUTION.md). The historical Git objects, screenshots and inherited source rights are not resolved by this runtime change.
 
-Straight Trousers and Weekend Tote still use clearly described SVG illustrations. No unrelated stock image was assigned to those products, and no production database or product identity was changed.
+All catalog items use clearly described SVG illustrations. No unrelated stock image was assigned to a product. The candidate includes H2/MySQL migrations for media references only; no production database has been modified.

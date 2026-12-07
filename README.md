@@ -4,9 +4,9 @@
 
 **Discover, Style, Save & Shop** — một ứng dụng thương mại thời trang với Outfit Studio và Shop The Scene. Nâng cấp tăng dần từ project Java trong `RunwayStore_Fullstack_Source(1).zip`; giữ package `vn.runway.store`, session/CSRF và các API mua hàng cũ.
 
-![Runway Studio](docs/screenshots/home-desktop-1440.png)
+**Ứng viên cập nhật media:** ảnh catalog và sáu bộ phối được thay bằng SVG minh họa nội bộ; chưa xác nhận triển khai bản này. Các ảnh chụp màn hình cũ là bằng chứng lịch sử, không phải giao diện ứng viên hiện tại.
 
-Ảnh **City Notes** mới trên trang chủ là ảnh chụp thật được cấp phép từ Jonnas Duarte / Pexels, lưu local dạng WebP responsive. [Nguồn, điều kiện và checksum](docs/MEDIA_LICENSES.md). Các ảnh kế thừa vẫn được giữ nguyên và còn cần xác nhận quyền sử dụng; ảnh editorial không đại diện cho sản phẩm trong catalog.
+Ảnh **City Notes** mới trên trang chủ là ảnh chụp thật được cấp phép từ Jonnas Duarte / Pexels, lưu local dạng WebP responsive. [Nguồn, điều kiện và checksum](docs/MEDIA_LICENSES.md). Các ảnh kế thừa chưa xác minh quyền sử dụng đã được loại khỏi static resources trong ứng viên này; ảnh editorial không đại diện cho sản phẩm trong catalog.
 
 ## Live Demo
 
@@ -98,4 +98,4 @@ Chưa tích hợp thanh toán sandbox, email, quy trình trả hàng, upload ả
 
 Quét dependency còn hiển thị hai advisory trên Spring MVC 6.2.19; đánh giá điều kiện không áp dụng cho ứng dụng được lưu cùng test và ngày hết hạn, **không xóa cảnh báo khỏi báo cáo**. Spring Boot 3.5 đã hết OSS support; kế hoạch nâng major cần một thay đổi riêng sau release core, theo ràng buộc giữ 3.5.x của roadmap.
 
-Theo yêu cầu khôi phục ảnh gốc, bản hiện tại chứa 140 ảnh upstream nguyên byte tại `static/media/original/` (55.000.817 byte); đủ 140 SHA-256 khớp inventory ZIP gốc. Manifest `src/main/resources/original-photo-manifest.json` ghi đường dẫn, checksum và nguồn tại commit `e0219d0082e31af42438ad787a73b988d5e2fa16` của IdeaToCodee/runway. Chỉ ảnh được khôi phục; HTML, font, tracker, payment script và implementation trải nghiệm upstream vẫn không được phân phối. Hai sản phẩm bổ sung Straight Trousers và Weekend Tote không có ảnh gốc, tiếp tục dùng SVG minh họa. Không có LICENSE bao trùm được xác nhận; attribution và checksum không xác nhận quyền sở hữu hoặc quyền cấp phép lại ảnh. Xem [nguồn và tài nguyên](docs/ATTRIBUTION.md) và [Third-party notices](THIRD_PARTY_NOTICES.md).
+Ứng viên loại 140 ảnh upstream khỏi runtime, giữ manifest nguồn và checksum tại [docs/evidence/retired-original-photo-manifest.json](docs/evidence/retired-original-photo-manifest.json) để truy xuất lịch sử. Các sản phẩm giữ nguyên ID, slug, variant, giá và tồn kho; ảnh chuyển sang SVG minh họa. Hai migration Flyway V4 sửa tham chiếu ảnh cũ trong sản phẩm, dòng đơn và scene trên H2/MySQL; chưa chạy trên production. Không cấp quyền mới cho mã/ảnh kế thừa. Xem [nguồn và tài nguyên](docs/ATTRIBUTION.md) và [Third-party notices](THIRD_PARTY_NOTICES.md).

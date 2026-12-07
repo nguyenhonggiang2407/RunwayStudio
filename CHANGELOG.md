@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — media rights remediation candidate
+
+- Retire 140 unverified inherited runtime images; keep historical provenance metadata.
+- Replace catalog, scene and six look images with local SVG illustrations; retain licensed editorial photography.
+- Reject retired image paths at API validation, verify local assets and add H2/MySQL media-reference migrations. No production data modified.
+
+
 ## 2.0.0 core — 02/11/2026
 
 - Nâng cấp từ source ZIP Java v1, giữ package và contract storefront cũ, bổ sung typed DTO/service boundaries.
