@@ -35,6 +35,7 @@ public class OrderService {
   private final InventoryService inventory;
   private final PromotionService promotions;
   private final CartService carts;
+  private final ReturnService returns;
 
   public OrderService(
       AccountRepository a,
@@ -45,7 +46,8 @@ public class OrderService {
       OrderStatusHistoryRepository h,
       InventoryService i,
       PromotionService promo,
-      CartService c) {
+      CartService c,
+      ReturnService r) {
     accounts = a;
     products = p;
     variants = v;
@@ -55,6 +57,7 @@ public class OrderService {
     inventory = i;
     promotions = promo;
     carts = c;
+    returns = r;
   }
 
   public record CheckoutResult(ShopOrder order, boolean created) {}
@@ -176,6 +179,10 @@ public class OrderService {
 
   @Transactional(readOnly = true)
   public Responses.OrderDetail detail(ShopOrder o) {
+    return detail(o, returns.forOrder(o.id));
+  }
+
+  private Responses.OrderDetail detail(ShopOrder o, Responses.ReturnDetail returnRequest) {
     return new Responses.OrderDetail(
         new Responses.Order(
             o.id,
@@ -198,7 +205,8 @@ public class OrderService {
             .toList(),
         history.findByOrderIdOrderByIdAsc(o.id).stream()
             .map(e -> new Responses.OrderEvent(e.status, e.createdAt))
-            .toList());
+            .toList(),
+        returnRequest);
   }
 
   @Transactional(readOnly = true)
@@ -212,8 +220,9 @@ public class OrderService {
     var p =
         PageRequest.of(
             page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending()));
-    return Responses.Page.of(
-        (admin ? orders.findAll(p) : orders.findByAccountId(a.id, p)).map(this::detail));
+    var result = admin ? orders.findAll(p) : orders.findByAccountId(a.id, p);
+    var returnRequests = returns.forOrders(result.stream().map(o -> o.id).toList());
+    return Responses.Page.of(result.map(o -> detail(o, returnRequests.get(o.id))));
   }
 
   @Transactional

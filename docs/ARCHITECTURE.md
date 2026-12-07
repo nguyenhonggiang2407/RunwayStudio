@@ -58,7 +58,7 @@ sequenceDiagram
 
 Account lock tuần tự hóa checkout và giỏ DB của cùng tài khoản. Variant lock bảo vệ tồn kho khi các tài khoản khác nhau mua cùng phân loại. Thứ tự ID nhất quán giảm nguy cơ deadlock giữa các giỏ nhiều dòng; đây không phải cam kết loại bỏ mọi deadlock hoặc chứng minh thông lượng sản xuất.
 
-Idempotency tra theo `accountId:requestId` trước khi đọc giỏ. Đơn mới lưu SHA-256 của thông tin checkout đã chuẩn hóa. Nếu fingerprint khác, server trả `409`. Đơn trước migration V4 giữ hành vi replay theo ID để tương thích. Giỏ hiện tại có thể đã thay đổi sau lần mua nên fingerprint chỉ dùng dữ liệu trong request checkout. Client giữ ID khi gửi lại cùng yêu cầu và tạo ID mới cho lần mua mới.
+Idempotency tra theo `accountId:requestId` trước khi đọc giỏ. Đơn mới lưu SHA-256 của thông tin checkout đã chuẩn hóa. Nếu fingerprint khác, server trả `409`. Đơn trước migration V5 giữ hành vi replay theo ID để tương thích. Giỏ hiện tại có thể đã thay đổi sau lần mua nên fingerprint chỉ dùng dữ liệu trong request checkout. Client giữ ID khi gửi lại cùng yêu cầu và tạo ID mới cho lần mua mới.
 
 | Hành vi cần xem | Test có trong mã nguồn |
 | --- | --- |
@@ -72,3 +72,8 @@ Idempotency tra theo `accountId:requestId` trước khi đọc giỏ. Đơn mớ
 Các test MySQL chạy qua profile `mysql-verify`; cần hai schema tạm riêng theo [DEPLOYMENT](DEPLOYMENT.md). [Workflow](../.github/workflows/ci.yml) tách MySQL, Java/browser và quét secret thành các job; xem [kết quả Actions](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/workflows/ci.yml) để phân biệt test có trong mã với test đã chạy. Các trường hợp hữu hạn này không thay thế kiểm thử tải hoặc audit production.
 
 [Baseline](BASELINE.md) và [attribution](ATTRIBUTION.md) phân biệt phần kế thừa với thay đổi. Sơ đồ trên mô tả implementation hiện tại, không xác nhận toàn bộ mã được viết mới hoặc do một người viết.
+
+
+## Return module
+
+ReturnService xử lý return riêng khỏi trạng thái giao hàng, khóa order rồi variant, ledger/audit/refund simulation nguyên tử. Return DTO không lộ actor hoặc thông tin ngân hàng. V6 thêm constraint một case/đơn và một event/action. Danh sách batch-load cases/events; chi tiết thuật toán và giới hạn tại [RETURNS.md](RETURNS.md).
