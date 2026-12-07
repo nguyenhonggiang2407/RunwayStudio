@@ -95,12 +95,42 @@ test("locally illustrated media and six selectable runway looks", async ({
     page.locator("#look-products .look-product").first(),
   ).toHaveAttribute("href", "/product/tatum-5-orbit");
   await expect(
-    page.locator('.look-pagination button[aria-pressed="true"]'),
+    page.locator('.look-pagination button[aria-checked="true"]'),
   ).toContainText("Off Duty");
   await page
     .getByRole("button", { name: "Bộ phối trước", exact: true })
     .click();
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
+  await noOverflow(page);
+});
+test("look picker keeps keyboard focus, selection and product links synchronized", async ({ page }) => {
+  await page.goto("/");
+  const picker = page.getByRole("radiogroup", { name: "Chọn bộ phối" });
+  const options = picker.getByRole("radio");
+  await expect(options).toHaveCount(6);
+  await expect(options.nth(0)).toHaveAttribute("tabindex", "0");
+  await expect(options.nth(0)).toHaveAttribute("aria-checked", "true");
+  await expect(picker.locator('[tabindex="0"]')).toHaveCount(1);
+  await options.nth(0).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(options.nth(1)).toBeFocused();
+  await expect(options.nth(1)).toHaveAttribute("aria-checked", "true");
+  await expect(page.locator("#look-products .look-product").first()).toHaveAttribute("href", "/product/tatum-5-orbit");
+  await page.keyboard.press("End");
+  await expect(options.nth(5)).toBeFocused();
+  await expect(options.nth(5)).toHaveAttribute("aria-checked", "true");
+  await page.keyboard.press("ArrowDown");
+  await expect(options.nth(0)).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(options.nth(5)).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(options.nth(0)).toBeFocused();
+  await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
+  await expect(picker.locator('[tabindex="0"]')).toHaveCount(1);
+  expect(await options.evaluateAll(nodes => nodes.every(node => {
+    const rect = node.getBoundingClientRect();
+    return rect.width >= 24 && rect.height >= 24;
+  }))).toBe(true);
   await noOverflow(page);
 });
 test("guest catalog, variant, cart and authentication boundary", async ({

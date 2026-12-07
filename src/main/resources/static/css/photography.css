@@ -236,8 +236,9 @@ textarea:focus-visible {
   opacity: 0.38;
   z-index: 1;
 }
-.runway-person:focus-visible {
-  outline-offset: -6px;
+.look-pagination button:focus-visible {
+  outline: 2px solid #414941;
+  outline-offset: 2px;
 }
 .runway-controls {
   display: flex;
@@ -246,6 +247,7 @@ textarea:focus-visible {
   padding: 25px 5.5% 28px;
 }
 .look-arrow {
+  min-height: 32px;
   border: 0;
   background: transparent;
   padding: 0;
@@ -266,7 +268,8 @@ textarea:focus-visible {
   border: 0;
   border-top: 1px solid #d5d5d5;
   background: transparent;
-  min-width: 0;
+  min-width: 24px;
+  min-height: 28px;
   width: 36px;
   text-align: left;
   padding: 8px 0 0;
@@ -286,12 +289,12 @@ textarea:focus-visible {
   text-overflow: ellipsis;
   color: #171717;
 }
-.look-pagination button[aria-pressed="true"] {
+.look-pagination button[aria-checked="true"] {
   width: 190px;
   border-top: 2px solid #171717;
   color: #171717;
 }
-.look-pagination button[aria-pressed="true"] b {
+.look-pagination button[aria-checked="true"] b {
   display: block;
 }
 .look-rail {
@@ -606,9 +609,9 @@ footer {
     gap: 5px;
   }
   .look-pagination button {
-    width: 22px;
+    width: 24px;
   }
-  .look-pagination button[aria-pressed="true"] {
+  .look-pagination button[aria-checked="true"] {
     width: 130px;
   }
   .runway-controls {
@@ -684,10 +687,10 @@ footer {
     gap: 12px;
   }
   .look-pagination button {
-    width: 22px;
+    width: 24px;
     font-size: 9px;
   }
-  .look-pagination button[aria-pressed="true"] {
+  .look-pagination button[aria-checked="true"] {
     width: 120px;
   }
   .look-pagination button b {
