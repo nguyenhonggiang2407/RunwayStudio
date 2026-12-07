@@ -57,7 +57,14 @@ test.beforeEach(async ({ page }) => {
 });
 test.afterEach(() => expect(errors).toEqual([]));
 test("licensed editorial is local, disclosed and links to the real catalog", async ({ page }) => {
+  let releaseSession;
+  const waiting = new Promise(resolve => { releaseSession = resolve; });
+  await page.route('**/api/me', async route => { await waiting; await route.continue(); });
   await page.goto("/");
+  await expect(page.locator('#app > .loading')).toBeVisible();
+  const footer = await page.locator('.site-footer').boundingBox();
+  expect(footer.y).toBeGreaterThanOrEqual(page.viewportSize().height);
+  releaseSession();
   const image = page.locator(".editorial-image img");
   await expect(image).toHaveAttribute("srcset", /city-editorial-600\.webp 600w/);
   await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);

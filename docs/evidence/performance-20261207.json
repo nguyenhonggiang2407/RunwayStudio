@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-07",
+  "scope": "Cold-cache loopback mobile lab, not public hosting or field Core Web Vitals. No INP measured.",
+  "current": {
+    "report": "runway-home-mobile-final.lighthouse.json",
+    "fetchTime": "2026-12-07T13:22:27.193Z",
+    "lighthouseVersion": "13.7.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "environment": {
+      "networkUserAgent": "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36",
+      "hostUserAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "benchmarkIndex": 2979,
+      "credits": {
+        "axe-core": "4.14.1",
+        "ard": "0.91 (03063a3)"
+      }
+    },
+    "formFactor": "mobile",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    "throttlingMethod": "simulate",
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "categories": {
+      "performance": 98,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100,
+      "agentic-browsing": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": {
+        "value": 2331.0340000000006,
+        "unit": "millisecond"
+      },
+      "cumulative-layout-shift": {
+        "value": 0,
+        "unit": "unitless"
+      },
+      "total-blocking-time": {
+        "value": 0,
+        "unit": "millisecond"
+      },
+      "first-contentful-paint": {
+        "value": 1053.448,
+        "unit": "millisecond"
+      }
+    },
+    "runtimeError": null,
+    "warnings": []
+  },
+  "verifiedChanges": {
+    "original1200Bytes": 264588,
+    "responsive800AvifBytes": 80391,
+    "responsive800WebpBytes": 142864,
+    "homepagePreloadSharesImageRequest": true,
+    "checkoutEditorialRequests": 0
+  },
+  "attribution": "No causal score comparison to original run: CPU benchmark/calibration differed. Responsive variant and homepage-only resource discovery are independently verified."
+}
