@@ -40,7 +40,7 @@ Response: `id,orderId,status,reason,reviewNote,refundAmount,refundMode,requested
 - `RECEIVE` khóa variant theo ID tăng dần, cùng thứ tự checkout/hủy. Tồn, inventory ledger, return status, event và audit cùng transaction. Một dòng lỗi rollback tất cả.
 - Chỉ `APPROVED` mới nhận hàng; chỉ `RECEIVED` mới mô phỏng hoàn tiền. Service kiểm tra quyền lần nữa ngoài cấu hình HTTP.
 - `refundAmount = order.subtotal - order.discount`, chốt từ snapshot khi tạo yêu cầu; không đọc giá catalog hiện tại hoặc số tiền từ client. Phí giao hàng không hoàn. Không cấp lại lượt dùng voucher.
-- Trang danh sách batch-load return cases và events trong hai query, tránh thêm một cặp query cho mỗi đơn. Order lines/history vẫn theo cơ chế hiện tại và là cơ hội tối ưu riêng.
+- Trang danh sách batch-load order lines, status history, return cases và return events theo tập ID của trang; không query từng đơn. Trang trống không đọc dữ liệu con. `OrderPageTest` kiểm tra số lần đọc repository không tăng ở kích thước 1/12/60 và dữ liệu mỗi đơn được ghép đúng.
 - V6 thêm hai bảng và index; không sửa V1–V5 hoặc đơn cũ. Backup và chạy migration trên bản sao trước triển khai. Artifact V5 bỏ qua được hai bảng bổ sung; không xóa bảng khi đã có yêu cầu.
 
 ## Báo cáo

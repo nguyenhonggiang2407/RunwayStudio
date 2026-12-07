@@ -1,8 +1,8 @@
 {
   "date": "2026-12-07",
   "environment": {
-    "os": "Windows 11",
-    "java": "Eclipse Temurin 17.0.21+9",
+    "os": "Windows",
+    "java": "JDK 17.0.21+9",
     "maven": "3.9.11",
     "h2": "2.3.232 (MySQL mode)",
     "mysql": "8.4.13 isolated loopback disposable schemas"
@@ -137,5 +137,6 @@
     "src/test/java/vn/runway/store/config/AdminBootstrapTest.java": "c4b7ebf798471cb47088066221ebcd61bb93e6373f8cc4e78648784e2e79a282",
     "src/test/java/vn/runway/store/service/ApprovedMediaServiceTest.java": "4e3affbf1183a5316142396aa079cb39a4c1a7b6f79ca1e471e2ff0fcd48193a"
   },
-  "logSha256": "ba6518724010ce5f8329057f1167627f94318a9d565a886d19e23f95d48e4f36"
+  "logSha256": "ba6518724010ce5f8329057f1167627f94318a9d565a886d19e23f95d48e4f36",
+  "sourceCommit": "9df415c"
 }

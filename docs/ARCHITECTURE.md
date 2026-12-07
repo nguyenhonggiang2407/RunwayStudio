@@ -77,3 +77,5 @@ Các test MySQL chạy qua profile `mysql-verify`; cần hai schema tạm riêng
 ## Return module
 
 ReturnService xử lý return riêng khỏi trạng thái giao hàng, khóa order rồi variant, ledger/audit/refund simulation nguyên tử. Return DTO không lộ actor hoặc thông tin ngân hàng. V6 thêm constraint một case/đơn và một event/action. Danh sách batch-load cases/events; chi tiết thuật toán và giới hạn tại [RETURNS.md](RETURNS.md).
+
+Danh sách đơn lấy lines và status history bằng hai query `orderId IN (...)`, rồi nhóm theo ID ở service; return cases/events cũng tải theo trang. Không thực hiện hai query lines/history cho từng đơn nữa. `OrderPageTest` kiểm tra số lần gọi child repository cố định với 1/12/60 đơn, scope khách/admin, thứ tự lịch sử và trang trống. Đây là ràng buộc số lần đọc, không phải kết quả đo thông lượng hoặc độ trễ production.

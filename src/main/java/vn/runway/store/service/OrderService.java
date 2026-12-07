@@ -179,10 +179,12 @@ public class OrderService {
 
   @Transactional(readOnly = true)
   public Responses.OrderDetail detail(ShopOrder o) {
-    return detail(o, returns.forOrder(o.id));
+    return detail(o, lines.findByOrderIdOrderByIdAsc(o.id),
+        history.findByOrderIdOrderByIdAsc(o.id), returns.forOrder(o.id));
   }
 
-  private Responses.OrderDetail detail(ShopOrder o, Responses.ReturnDetail returnRequest) {
+  private Responses.OrderDetail detail(ShopOrder o, List<OrderLine> orderLines,
+      List<OrderStatusHistory> orderHistory, Responses.ReturnDetail returnRequest) {
     return new Responses.OrderDetail(
         new Responses.Order(
             o.id,
@@ -197,13 +199,13 @@ public class OrderService {
             o.total,
             o.promotionCode,
             o.createdAt),
-        lines.findByOrderIdOrderByIdAsc(o.id).stream()
+        orderLines.stream()
             .map(
                 l ->
                     new Responses.OrderLine(
                         l.id, l.variantId, l.productName, l.size, l.image, l.quantity, l.unitPrice))
             .toList(),
-        history.findByOrderIdOrderByIdAsc(o.id).stream()
+        orderHistory.stream()
             .map(e -> new Responses.OrderEvent(e.status, e.createdAt))
             .toList(),
         returnRequest);
@@ -221,8 +223,20 @@ public class OrderService {
         PageRequest.of(
             page, size, Sort.by("createdAt").descending().and(Sort.by("id").descending()));
     var result = admin ? orders.findAll(p) : orders.findByAccountId(a.id, p);
-    var returnRequests = returns.forOrders(result.stream().map(o -> o.id).toList());
-    return Responses.Page.of(result.map(o -> detail(o, returnRequests.get(o.id))));
+    if (result.isEmpty())
+      return new Responses.Page<>(List.of(), result.getNumber(), result.getSize(),
+          result.getTotalElements(), result.getTotalPages());
+    var ids = result.stream().map(o -> o.id).toList();
+    var orderLines = new HashMap<Long, List<OrderLine>>();
+    for (var line : lines.findByOrderIdInOrderByIdAsc(ids))
+      orderLines.computeIfAbsent(line.orderId, id -> new ArrayList<>()).add(line);
+    var orderHistory = new HashMap<Long, List<OrderStatusHistory>>();
+    for (var event : history.findByOrderIdInOrderByIdAsc(ids))
+      orderHistory.computeIfAbsent(event.orderId, id -> new ArrayList<>()).add(event);
+    var returnRequests = returns.forOrders(ids);
+    return Responses.Page.of(result.map(o -> detail(o,
+        orderLines.getOrDefault(o.id, List.of()), orderHistory.getOrDefault(o.id, List.of()),
+        returnRequests.get(o.id))));
   }
 
   @Transactional
