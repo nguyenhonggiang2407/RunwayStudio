@@ -13,8 +13,6 @@ Reviewed on **3 November 2026**. This is a separate addition to the inherited me
 
 `src/main/resources/licensed-photo-manifest.json` records download URLs, dimensions, byte counts and SHA-256 hashes. `npm run check` verifies the local file signatures and hashes. The browser selects a 600w or 1200w source, with explicit dimensions, async decoding and high fetch priority for the editorial image.
 
-## Remaining media review
+## Phạm vi trong bản thay media
 
-The original 140 images, nine product mappings and six-look controls are preserved unchanged. Their checksums establish provenance only. An upstream license covering those photos is still unconfirmed; see [ATTRIBUTION](ATTRIBUTION.md) and [third-party notices](../THIRD_PARTY_NOTICES.md). This change must not be described as a fully licensed catalog or a complete photography replacement.
-
-Straight Trousers and Weekend Tote still use clearly described SVG illustrations. No unrelated stock image was assigned to those products, and no production database or product identity was changed.
+Ảnh Pexels chỉ dùng cho City Notes. Catalog, look và scene dùng minh họa vector. Ảnh upstream đã được loại khỏi cây nguồn hiện tại, không chỉnh lịch sử Git, bản phát hành cũ hoặc demo công khai. Xem [ATTRIBUTION](ATTRIBUTION.md) và [MEDIA_REMEDIATION](MEDIA_REMEDIATION.md).

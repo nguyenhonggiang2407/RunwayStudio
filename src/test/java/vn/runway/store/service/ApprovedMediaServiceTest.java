@@ -2,7 +2,6 @@ package vn.runway.store.service;
 
 import static org.assertj.core.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,15 +11,11 @@ import vn.runway.store.dto.Requests;
 import vn.runway.store.web.ApiErrors.BadRequest;
 
 class ApprovedMediaServiceTest {
-  private final ApprovedMediaService media = new ApprovedMediaService(new ObjectMapper());
+  private final ApprovedMediaService media = new ApprovedMediaService();
 
   @Test
-  void manifestListedPhotoCanBeUsedForProductsAndAdminScenes() {
-    String photo =
-        media.available().stream()
-            .filter(path -> path.startsWith("/media/original/"))
-            .findFirst()
-            .orElseThrow();
+  void existingIllustrationCanBeUsedForProductsAndAdminScenes() {
+    String photo = media.available().get(0);
     assertThatCode(() -> media.validate(photo)).doesNotThrowAnyException();
     try (var factory = Validation.buildDefaultValidatorFactory()) {
       var request = new Requests.ProductInput("Photo product", "photo-product", "Áo", "", photo, true);
@@ -41,6 +36,7 @@ class ApprovedMediaServiceTest {
   @NullSource
   @ValueSource(
       strings = {
+        "/media/original/50183a72cbfe3056fbabb0dc.webp",
         "/media/original/not-listed.jpg",
         "/media/owned/not-existing.svg",
         "/media/original/../owned/scene-city.svg",

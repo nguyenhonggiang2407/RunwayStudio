@@ -67,16 +67,19 @@ test("licensed editorial is local, disclosed and links to the real catalog", asy
   await page.locator(".editorial-actions .btn").click();
   await expect(page.locator("#product-grid .product-card").first()).toBeVisible();
 });
-test("original photography and six selectable runway looks", async ({
+test("locally illustrated media and six selectable runway looks", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.locator(".runway-person")).toHaveCount(6);
   await expect(page.locator("#look-products .look-product")).toHaveCount(3);
+  await expect(page.locator('img[src^="/media/original/"]')).toHaveCount(0);
+  const retired = await page.request.get("/media/original/50183a72cbfe3056fbabb0dc.webp");
+  expect(retired.status()).toBe(404);
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
   await expect(
     page.locator('.runway-person[data-position="0"] img'),
-  ).toHaveAttribute("src", /\/media\/original\//);
+  ).toHaveAttribute("src", /\/media\/owned\/look-\d{2}\.svg$/);
   await expect
     .poll(() =>
       page

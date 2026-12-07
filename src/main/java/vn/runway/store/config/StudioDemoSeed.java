@@ -77,15 +77,15 @@ public class StudioDemoSeed {
             };
         s.coverImage =
             switch (slug) {
-              case "city" -> "/media/original/50183a72cbfe3056fbabb0dc.webp";
-              case "gallery" -> "/media/original/498c3e470b0739761850711d.webp";
-              default -> "/media/original/0fec4316ef2291db71050c83.webp";
+              case "city" -> "/media/owned/scene-city.svg";
+              case "gallery" -> "/media/owned/scene-gallery.svg";
+              default -> "/media/owned/scene-weekend.svg";
             };
         s.altText =
             switch (slug) {
-              case "city" -> "Ảnh người mẫu mặc áo len xám và quần jeans rộng trên nền trắng.";
-              case "gallery" -> "Ảnh người mẫu mặc áo thun trắng và quần jeans rộng trên nền trắng.";
-              default -> "Ảnh người mẫu mặc áo màu olive và quần rộng màu nâu trên nền trắng.";
+              case "city" -> "Minh họa vector cho bộ phối trong khung hình.";
+              case "gallery" -> "Minh họa vector cho bộ phối trong khung hình.";
+              default -> "Minh họa vector cho bộ phối trong khung hình.";
             };
         s.status = "PUBLISHED";
         s.publishedAt = Instant.now();
@@ -101,7 +101,7 @@ public class StudioDemoSeed {
           h.productId = p.id;
           h.label = p.name;
           h.xPercent = List.of(50d, 50d, 60d).get(n);
-          h.yPercent = List.of(31d, 69d, 96d).get(n++);
+          h.yPercent = List.of(40d, 69d, 85d).get(n++);
           hotspots.save(h);
         }
       }
