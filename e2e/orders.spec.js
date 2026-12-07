@@ -9,7 +9,7 @@ test('customer and admin can reach a delivered order beyond the first sixty', as
   test.setTimeout(180000);
   const admin = await browser.newContext({ baseURL: 'http://127.0.0.1:4187' });
   try {
-    expect((await send(admin.request, '/api/login', { email: 'admin@runway.local', password: 'Admin@12345' })).ok()).toBe(true);
+    expect((await send(admin.request, '/api/login', { email: 'admin@runway.local', password: process.env.RUNWAY_E2E_ADMIN_PASSWORD })).ok()).toBe(true);
     const uid = crypto.randomUUID(), email = `paging-${uid}@example.test`;
     expect((await send(page.request, '/api/register', { name: 'Paging Fixture', email, password: 'Fixture@12345' })).ok()).toBe(true);
     expect((await send(page.request, '/api/login', { email, password: 'Fixture@12345' })).ok()).toBe(true);

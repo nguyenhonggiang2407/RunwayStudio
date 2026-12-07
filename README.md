@@ -85,6 +85,8 @@ Seed mới có 11 sản phẩm, 50 variant, 1 outfit curated, 3 scenes và 4 b�
 
 Candidate `7101376` có [CI 07/12/2026](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/runs/47848486834) với 4/4 job thành công; mốc Java cuối là 115 test, MySQL riêng 11 test. Bộ Chromium có 22 lượt đạt và 2 lượt bỏ qua có chủ đích; bằng chứng từng đợt tại [báo cáo nâng cấp](docs/FLAGSHIP_UPGRADE_20261207.md). Các con số này thuộc candidate trước tích hợp, không thay thế kết quả kiểm tra nhánh phát hành. [VALIDATION tháng 11](docs/VALIDATION.md) và [báo cáo phân trang](docs/PAGINATION_REPORT.md) là bằng chứng lịch sử riêng, không cộng các suite trùng nhau.
 
+Source backend tích hợp đã chạy `mvnw.cmd -B clean verify` trên Windows/JDK 17.0.21 ngày 07/12/2026: **119 test đạt, 0 failure/error/skip**, bao gồm test cấu hình tài khoản portfolio được giữ từ nhánh demo. Kiểm tra syntax/import của 17 module và checksum của 10 biến thể ảnh licensed cũng đạt. Đây là kết quả local; browser, MySQL và Compose của SHA phát hành cần đối chiếu CI riêng.
+
 ```sh
 ./mvnw clean verify
 npm ci

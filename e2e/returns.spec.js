@@ -11,7 +11,7 @@ async function signIn(request, admin = false) {
   if (!admin) expect((await send(request, "/api/register", {
     name: "Aftercare Fixture", email, password: "Fixture@12345",
   })).ok()).toBe(true);
-  expect((await send(request, "/api/login", { email, password: admin ? "Admin@12345" : "Fixture@12345" })).ok()).toBe(true);
+  expect((await send(request, "/api/login", { email, password: admin ? process.env.RUNWAY_E2E_ADMIN_PASSWORD : "Fixture@12345" })).ok()).toBe(true);
 }
 
 test("delivered order to customer return, physical receipt and simulated credit", async ({ page, browser }, info) => {

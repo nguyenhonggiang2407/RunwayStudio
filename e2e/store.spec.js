@@ -24,7 +24,7 @@ async function login(page, request, admin = false) {
   await f.getByLabel("Email", { exact: true }).fill(email);
   await f
     .getByLabel("Mật khẩu", { exact: true })
-    .fill(admin ? "Admin@12345" : fixturePassword);
+    .fill(admin ? process.env.RUNWAY_E2E_ADMIN_PASSWORD : fixturePassword);
   await f.getByRole("button", { name: "Đăng nhập ↗", exact: true }).click();
   await expect(page.getByRole("heading", { name: /Xin chào/ })).toBeVisible();
 }
