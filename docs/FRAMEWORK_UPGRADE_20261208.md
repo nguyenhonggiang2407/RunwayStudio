@@ -20,3 +20,7 @@ Các kết quả của 0364c99 là bằng chứng lịch sử, không là bằng
 ## Nguồn chính
 
 [Migration Boot4](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide) · [Yêu cầu Java/Servlet](https://docs.spring.io/spring-boot/4.1/system-requirements.html) · [Dependency BOM](https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html) · [Spring Security7](https://docs.spring.io/spring-security/reference/6.5/migration-7/web.html) · [Tomcat security](https://tomcat.apache.org/security-11.html).
+
+## Lỗi hạ tầng đã giữ bằng chứng
+
+Hai run đầu47977052495 và47977838566 có job MySQL dừng trước test vì wget không tải được Maven3.9.11; container bị skip theo needs. CI cache riêng distribution và thử lại tối đa3 lần chỉ khi wrapper báo lỗi tải wget/curl. Lỗi Java/configuration/build/test không được retry bởi helper này. Bản vá phải chạy lại đầy đủ MySQL và Compose trên SHA cuối.
