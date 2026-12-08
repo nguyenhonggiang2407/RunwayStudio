@@ -13,7 +13,7 @@
 
 ## Dependency review 02/11/2026
 
-Giữ major Spring Boot 3.5.x theo roadmap; nâng patch từ 3.5.7 lên 3.5.16. Override tương thích: Tomcat 10.1.62, Jackson BOM 2.22.4, Log4j 2.26.1. Scan thực tế ở `evidence/dependency-audit.json`, không phải badge CI giả.
+Giữ major Spring Boot 3.5.x theo roadmap; nâng patch từ 3.5.7 lên 3.5.16. Override tương thích: Tomcat 10.1.62, Jackson BOM 2.22.4, Log4j 2.26.1. Scan thực tế ở `evidence/dependency-audit-boot3516-20261102.json`, không phải badge CI giả.
 
 OSV còn liệt kê hai advisory trên Spring MVC 6.2.19 với severity CRITICAL. Tài liệu chính thức Spring mô tả severity/điều kiện khác. Báo cáo raw vẫn được giữ:
 

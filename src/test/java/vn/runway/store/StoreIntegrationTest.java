@@ -29,6 +29,7 @@ class StoreIntegrationTest extends DemoAccountFixtures {
   @Autowired OrderRepository orders;
   @Autowired AccountRepository accounts;
   @Autowired ProductRepository products;
+  @Autowired tools.jackson.databind.ObjectMapper json;
 
   private Long id() {
     return variants.findAll().get(0).id;
@@ -294,4 +295,47 @@ class StoreIntegrationTest extends DemoAccountFixtures {
     mvc.perform(get("/shop")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
     mvc.perform(get("/scenes")).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
   }
+  @Test
+  void nullableAndMissingPrimitiveQuantityKeepLegacyZeroAndJsonAliases() throws Exception {
+    for (String quantity : List.of(",\"quantity\":null", "")) {
+      MockHttpSession session = bag(1);
+      mvc.perform(
+              post("/api/cart/items")
+                  .session(session)
+                  .with(csrf())
+                  .contentType("application/json")
+                  .content("{\"variantId\":" + id() + quantity + ",\"unknownClientField\":true}"))
+          .andExpect(status().isOk())
+          .andExpect(jsonPath("$.item_count").value(0))
+          .andExpect(jsonPath("$.total_price").value(0));
+    }
+    mvc.perform(
+            post("/api/cart/items")
+                .with(csrf())
+                .contentType("application/json")
+                .content("{\"variantId\":" + id() + ",\"quantity\":-1}"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+        .andExpect(jsonPath("$.fieldErrors.quantity").exists());
+  }
+
+  @Test
+  void checkoutTimestampRemainsAnIsoInstant() throws Exception {
+    var result =
+        mvc.perform(
+                post("/api/checkout")
+                    .session(bag(1))
+                    .with(user("demo@runway.local"))
+                    .with(csrf())
+                    .contentType("application/json")
+                    .content(checkout("json-timestamp-contract-0001")))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.order.createdAt").isString())
+            .andReturn();
+    String timestamp = json.readTree(result.getResponse().getContentAsString())
+        .path("order").path("createdAt").asText();
+    assertThat(timestamp).endsWith("Z");
+    assertThat(java.time.Instant.parse(timestamp)).isEqualTo(orders.findAll().get(0).createdAt);
+  }
+
 }

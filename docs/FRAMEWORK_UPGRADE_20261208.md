@@ -7,6 +7,7 @@ Nâng từ nền release đã Live 0364c995751b0ae30e7a49ef0f5827d59b6f6ee7 sang
 - Starter webmvc, Flyway và test theo module Boot 4.
 - Jackson 3: đổi package databind, giữ com.fasterxml.jackson.annotation; datetime xuất ISO qua namespace cấu hình mới.
 - AutoConfigureMockMvc chuyển package của Boot 4.
+- Cấu hình rõ nullable primitive giữ giá trị0/false như Boot3; thêm regression MockMvc cho null/missing, unknown fields, aliases và ISO Instant. Validation số âm vẫn phải trả400.
 - Tomcat 11.0.29 / Servlet 6.1; giữ Log4j 2.26.1.
 - Giữ ddl-auto=validate và baseline-on-migrate=false; không sửa migration đã chạy.
 
