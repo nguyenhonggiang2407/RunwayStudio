@@ -1,6 +1,6 @@
 package vn.runway.store.config;
 
-import com.fasterxml.jackson.databind.*;
+import tools.jackson.databind.*;
 import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;

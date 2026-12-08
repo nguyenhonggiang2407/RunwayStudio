@@ -15,7 +15,7 @@ public class ApprovedMediaService {
           "/media/owned/scene-gallery.svg");
 
   // Retain the constructor signature for existing callers/tests.
-  public ApprovedMediaService(com.fasterxml.jackson.databind.ObjectMapper json) {}
+  public ApprovedMediaService(tools.jackson.databind.ObjectMapper json) {}
 
   public void validate(String path) {
     if (path == null || !path.matches(OWNED_IMAGE)

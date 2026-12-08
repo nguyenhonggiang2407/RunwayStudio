@@ -9,7 +9,7 @@
 - Xem [ảnh desktop](docs/screenshots/home-desktop-1440.png), [ảnh điện thoại](docs/screenshots/home-mobile-360.png), [demo Render](#live-demo) hoặc [chạy cục bộ](#chạy-nhanh).
 - Đọc [OrderService](src/main/java/vn/runway/store/service/OrderService.java), [ReturnService](src/main/java/vn/runway/store/service/ReturnService.java) và [kiểm thử MySQL](src/test/java/vn/runway/store/MySqlAcceptanceIT.java) để theo dõi transaction, retry và tranh chấp tồn kho.
 
-**Ứng viên tích hợp 07/12/2026:** ảnh catalog và sáu bộ phối dùng SVG minh họa nội bộ; thêm trả hàng sau giao, hoàn tồn đúng một lần, sổ hoàn tiền mô phỏng và phân trang lịch sử đơn. Tích hợp candidate `7101376` vào nhánh phát hành từ `511979e`, giữ phân trang Studio/admin và cấu hình tài khoản demo riêng. Đây chưa phải xác nhận bản tích hợp đã chạy trên demo công khai. [Phạm vi và bằng chứng](docs/FLAGSHIP_UPGRADE_20261207.md).
+**Release tích hợp đã triển khai:** `0364c99` hợp nhất candidate `7101376` với nền demo `511979e`, giữ phân trang Studio/admin và cấu hình tài khoản demo riêng; bổ sung trả hàng, hoàn tồn đúng một lần, sổ hoàn tiền mô phỏng và phân trang lịch sử đơn. [Phạm vi tính năng](docs/FLAGSHIP_UPGRADE_20261207.md). Nhánh nâng cấp framework kế tiếp chuyển sang Spring Boot 4.1.3, vẫn giữ Java 17; [thay đổi và tiêu chí nghiệm thu](docs/FRAMEWORK_UPGRADE_20261208.md).
 
 ![Ảnh lịch sử candidate tại desktop](docs/screenshots/home-desktop-1440.png)
 
@@ -21,7 +21,7 @@ Mục **Mặc gì, mang gì?** từ nhánh demo được giữ lại với ảnh
 
 ## Live Demo
 
-Mốc triển khai được xác nhận trước đợt tích hợp này là `511979e` trên nhánh `deploy/portfolio-2026-11-18`. Returns/media mới thuộc candidate; chỉ coi đã phát hành sau khi đối chiếu SHA triển khai và nghiệm thu HTTPS/health/luồng thật.
+Ngày 08/12/2026, Render xác nhận Live commit `0364c995751b0ae30e7a49ef0f5827d59b6f6ee7` trên nhánh `deploy/portfolio-2026-11-18`. [CI đúng SHA](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/runs/47889334980) đạt 4/4 job sau một lần chạy lại do tải Maven lỗi mạng. Nghiệm thu public đạt 15 kiểm tra HTTPS/readiness, hash tài nguyên, đăng nhập, owner/admin protection, checkout COD và hủy đơn bằng dữ liệu hư cấu. Chuyển trạng thái quản trị được kiểm tra trong CI; chưa thử bằng tài khoản admin riêng trên public. Bản framework 4.1.3 trên nhánh nâng cấp chưa được coi là Live cho đến khi hoàn tất CI và nghiệm thu riêng.
 
 Mở [Runway Studio trên Render](https://runwaystudio-portfolio-demo.onrender.com) để khám phá cửa hàng, Outfit Studio và Shop The Scene. Đăng ký tài khoản khách để thử giỏ hàng và checkout COD với thông tin giả. Tài khoản portfolio dùng chung được cấu hình riêng cho demo local theo hướng dẫn bên dưới.
 
@@ -108,7 +108,7 @@ Xem [TEST_CASES](docs/TEST_CASES.md) và [DEPLOYMENT](docs/DEPLOYMENT.md) trư�
 
 ## Kiến trúc và quyết định
 
-Java 17 · Spring Boot 3.5.16 · Spring Security · JPA · Flyway · MySQL 8.4/H2 · HTML/CSS/ES modules. Modular monolith, giữ session+CSRF cùng domain, không thêm JWT hoặc microservices cho dữ liệu demo.
+Java 17 · Spring Boot 4.1.3 · Spring Security · JPA · Flyway · MySQL 8.4/H2 · HTML/CSS/ES modules. Modular monolith, giữ session+CSRF cùng domain, không thêm JWT hoặc microservices cho dữ liệu demo.
 
 - [Architecture](docs/ARCHITECTURE.md) · [ERD](docs/ERD.md) · [API](docs/API.md)
 - [Security](docs/SECURITY.md) · [Baseline](docs/BASELINE.md) · [Roadmap](docs/ROADMAP.md)
@@ -119,6 +119,6 @@ Java 17 · Spring Boot 3.5.16 · Spring Security · JPA · Flyway · MySQL 8.4/H
 
 Chưa tích hợp cổng thanh toán sandbox, email, upload ảnh người dùng, tài khoản nhân viên nhiều cấp hoặc ML/AR. Trả hàng hiện chỉ toàn bộ đơn, một yêu cầu mỗi đơn; chưa có trả một phần, đổi hàng hoặc thời hạn chính sách. Hoàn tiền là ghi sổ mô phỏng, không chuyển tiền. Fit Finder dùng bảng minh họa. Outfit Studio có tìm kiếm/phân trang catalog và giữ món đang phối khi đổi trang; admin phân trang sản phẩm/đơn 12 dòng. Bộ chọn Scene editor và danh sách outfit/scene vẫn cần phân trang riêng. Xem số đo Lighthouse và phạm vi đo trong báo cáo nâng cấp; chưa đo coverage tổng thể. Bản Live Demo dùng Docker trên Render Free với dữ liệu tạm thời; xem giới hạn ở đầu README. Kết quả CI theo candidate được dẫn ở mục Kiểm thử; nghiệm thu nhánh tích hợp và SHA live được ghi riêng khi hoàn tất.
 
-Quét dependency còn hiển thị hai advisory trên Spring MVC 6.2.19; đánh giá điều kiện không áp dụng cho ứng dụng được lưu cùng test và ngày hết hạn, **không xóa cảnh báo khỏi báo cáo**. Spring Boot 3.5 đã hết OSS support; kế hoạch nâng major cần một thay đổi riêng sau release core, theo ràng buộc giữ 3.5.x của roadmap.
+Đợt framework thay Boot 3.5.16 bằng 4.1.3 và Jackson 2 bằng Jackson 3; giữ Java 17, session/CSRF và các migration SQL. Báo cáo dependency cũ được giữ riêng; quét dependency runtime và toàn bộ CI phải đạt trên SHA nâng cấp trước phát hành. [Bảo mật](docs/SECURITY.md) · [Nghiệm thu framework](docs/FRAMEWORK_UPGRADE_20261208.md).
 
 Ứng viên loại 140 ảnh upstream khỏi runtime, giữ manifest nguồn và checksum tại [docs/evidence/retired-original-photo-manifest.json](docs/evidence/retired-original-photo-manifest.json) để truy xuất lịch sử. Các sản phẩm giữ nguyên ID, slug, variant, giá và tồn kho; ảnh chuyển sang SVG minh họa. Migration V4 của candidate sửa tham chiếu ảnh trên H2/MySQL; V5 thêm fingerprint và V6 thêm trả hàng. Nhánh demo cũ từng dùng V4 cho fingerprint: bản tích hợp này nhắm tới Render H2 trong bộ nhớ tạo schema mới khi restart. Database persistent đã chạy V4 cũ cần kế hoạch đối chiếu riêng, không chạy chuỗi mới trực tiếp. Xem [ranh giới migration](docs/DEPLOYMENT.md#ranh-giới-migration-của-bản-tích-hợp). Không cấp quyền mới cho mã/ảnh kế thừa. Xem [nguồn và tài nguyên](docs/ATTRIBUTION.md) và [Third-party notices](THIRD_PARTY_NOTICES.md).

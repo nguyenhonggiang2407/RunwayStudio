@@ -11,29 +11,18 @@
 - Admin audit lưu actor/action/target; inventory ledger trong transaction thay đổi tồn. Không ghi địa chỉ hay nội dung tài khoản vào audit event.
 - Media admin chỉ chọn SVG có sẵn, path regex và tồn tại classpath; không hỗ trợ upload SVG hoặc URL tùy ý. Số đo Fit Finder không được lưu.
 
-## Dependency review 02/11/2026
+## Dependency lifecycle — 08/12/2026
 
-Giữ major Spring Boot 3.5.x theo roadmap; nâng patch từ 3.5.7 lên 3.5.16. Override tương thích: Tomcat 10.1.62, Jackson BOM 2.22.4, Log4j 2.26.1. Scan thực tế ở `evidence/dependency-audit.json`, không phải badge CI giả.
+Nhánh nâng cấp dùng Spring Boot 4.1.3 / Java 17, Spring Framework 7 và Jackson 3 theo [hướng dẫn migration](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide). Starter MVC, Flyway và test chuyển sang module Boot 4 tương ứng; giữ nguyên session, CSRF, authorization và SQL migration. [Yêu cầu nền tảng](https://docs.spring.io/spring-boot/4.1/system-requirements.html).
 
-OSV còn liệt kê hai advisory trên Spring MVC 6.2.19 với severity CRITICAL. Tài liệu chính thức Spring mô tả severity/điều kiện khác. Báo cáo raw vẫn được giữ:
+Tomcat được pin 11.0.29 để giữ các bản vá tháng 11 mà BOM 4.1.3 (11.0.27) chưa bao gồm. Log4j vẫn pin 2.26.1. Không giữ Jackson BOM 2.22.4 vì property đó nay điều khiển Jackson 3. [BOM chính thức](https://docs.spring.io/spring-boot/4.1/appendix/dependency-versions/coordinates.html).
 
-| Advisory | Điều kiện từ vendor | Đánh giá ứng dụng |
-|---|---|---|
-| CVE-2026-47890 / GHSA-j9f9-w8pj-32f8 | SSE với view fragments và attacker-controlled data; vendor LOW | Không có SSE/ResponseBodyEmitter hay view fragments |
-| CVE-2026-47884 / GHSA-pc63-qcmh-9cmg | XsltView + implicit wildcard view rendering; vendor MEDIUM | Không có XsltViewResolver, XSLT template hoặc implicit wildcard view |
+[Apache](https://tomcat.apache.org/security-11.html) còn liệt kê CVE-2026-133325 cho cluster TLS-PSK/TLS 1.3 và CVE-2026-95517 cho EncryptInterceptor. Cấu hình được commit dùng một embedded Tomcat, không có cluster hoặc EncryptInterceptor. Điều kiện này phải được đánh giá lại nếu đổi topology; không suy luận về cấu hình bên ngoài repository. Bản 11.0.30 chưa phát hành tại thời điểm kiểm tra.
 
-Nguồn: https://spring.io/security/cve-2026-47890/ và https://spring.io/security/cve-2026-47884/. ProductionConfigurationTest kiểm tra các tiền điều kiện chính không xuất hiện. Đây là đánh giá khả năng áp dụng cho kiến trúc hiện tại, không là bảo đảm tuyệt đối và không biến dependency dễ tổn thương thành bản đã vá.
+Bằng chứng Boot 3.5.16 và hai raw findings MVC 6.2.19 được giữ ở [audit lịch sử](evidence/dependency-audit-boot3516-20261102.json) và [review lịch sử](SECURITY_REVIEW_20261102.md). Không chuyển ngoại lệ phiên bản 6.2.19 sang Framework 7. Báo cáo quét hiện tại và quyết định xử lý nằm trong evidence/dependency-audit.json và security-triage.json. Gate vẫn fail-closed với HIGH/CRITICAL/UNKNOWN chưa review; lỗi mạng không là kết quả đạt.
 
-`security-triage.json` chỉ khớp đúng ID/package/version và hết hạn 01/01/2027. CI chặn HIGH/CRITICAL/UNKNOWN mới hoặc chưa review; không bỏ findings ra khỏi report. Thêm SSE/XSLT phải review lại ngay, không đợi hết hạn. Boot 3.5 đã hết OSS support (https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/); fix Framework 6.2.20 cho hai advisory là enterprise. Nâng major để theo OSS là một thay đổi tiếp theo, không lén đổi nền tảng của core release.
-
-OSV audit chỉ bao phủ dependency runtime Maven đã resolve, không thay pentest, scan image hoặc phát hiện lỗ hổng chưa công bố. Npm audit và Gitleaks có phạm vi riêng. Không công bố “0 lỗ hổng bảo mật” từ kết quả này.
+OSV chỉ bao phủ dependency runtime Maven đã resolve; không thay pentest, scan image hoặc phát hiện vấn đề chưa công bố. Npm audit và Gitleaks có phạm vi riêng. Không suy ra “zero vulnerabilities” từ kết quả quét.
 
 ## Trước host public
 
-Dùng mysql,prod; secret riêng, seed off, admin provision một lần rồi gỡ password, TLS/proxy đúng, backup/restore đã thử. Giới hạn demo/customer theo mục đích. Không dùng tài khoản admin demo công khai. Chỉ public source/media đã rõ quyền. GitHub Actions phải chạy thật trên repository đích trước khi gắn badge xanh.
-
-### Embedded Tomcat 10.1.62
-
-Bản 10.1.62 là bản phát hành thuộc dòng 10.1.x, sửa các mục Apache liệt kê là đã khắc phục trên phiên bản 10.1.61, gồm CVE-2026-106012, CVE-2026-116561, CVE-2026-116600, CVE-2026-116830, CVE-2026-117517, CVE-2026-118028, CVE-2026-118233, CVE-2026-118436 và CVE-2026-121649. Không suy ra mọi mục đều khai thác được trong ứng dụng. [Thông báo bảo mật Apache Tomcat](https://tomcat.apache.org/security-10.html) · [Phiên bản 10.1.62](https://tomcat.apache.org/tomcat-10.1-doc/changelog.html).
-
-Apache liệt kê CVE-2026-133325 khi vận hành cluster Tomcat TLS-PSK với TLS 1.3, bản 10.1.63 đang chờ phát hành theo thông báo kiểm tra ngày 07/12/2026. CVE-2026-95517 liên quan EncryptInterceptor, và Apache nói không sửa trực tiếp interceptor này. Cấu hình được commit tại đây dùng embedded Tomcat đơn lẻ, không cấu hình cluster hoặc EncryptInterceptor; không suy luận về cấu hình ngoài kho. Xem lại khi đổi topology hoặc khi 10.1.63 phát hành. Bản cập nhật không miễn trừ cảnh báo quét, không đổi schema và không tự triển khai.
+Dùng mysql,prod cho dữ liệu cần lưu: secret riêng, seed off, bootstrap admin một lần rồi gỡ password, TLS/proxy đúng và backup/restore đã thử. Demo Render hiện có dùng H2 trong bộ nhớ; không áp dụng lineage Flyway của demo lên database lâu dài có V4 khác checksum. Không repair checksum hoặc chạy lại seed để ép nâng cấp qua. CI và smoke public phải xác minh đúng SHA trước khi ghi nhận phát hành.

@@ -43,7 +43,7 @@ public class SecurityConfig {
   SecurityFilterChain security(
       HttpSecurity http,
       SecurityContextRepository context,
-      com.fasterxml.jackson.databind.ObjectMapper json)
+      tools.jackson.databind.ObjectMapper json)
       throws Exception {
     http.csrf(c -> c.csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse()))
         .securityContext(c -> c.securityContextRepository(context))
