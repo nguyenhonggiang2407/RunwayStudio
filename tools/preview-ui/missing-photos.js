@@ -1,8 +1,8 @@
 // Two later catalog additions have no original photograph. Never invent one.
-const missing = new Set(['/media/owned/straight-trousers.svg','/media/owned/weekend-tote.svg']);
+const missing = path => /^\/media\/owned\/[a-z0-9-]+\.svg$/.test(path);
 function restoreEmptyStates() {
   for (const img of document.images) {
-    if (!missing.has(new URL(img.src, location.href).pathname)) continue;
+    if (!missing(new URL(img.src, location.href).pathname)) continue;
     const placeholder=document.createElement('span');
     placeholder.className='photo-unavailable';
     placeholder.setAttribute('role','img');
