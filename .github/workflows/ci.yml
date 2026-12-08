@@ -29,6 +29,8 @@ jobs:
       - name: Prepare Maven distribution with bounded transport retries
         run: bash tools/prepare-maven.sh
       - run: npm ci && npm run check
+      - name: Protect original asset metadata and publication boundary
+        run: node tools/original-assets.mjs check && node tools/test-original-assets.mjs
       - run: ./mvnw -B clean verify dependency:list -DincludeScope=runtime -DoutputFile=target/runtime-dependencies.txt
       - run: python3 tools/dependency_audit.py --fail-on-high
       - run: npm audit --audit-level=high

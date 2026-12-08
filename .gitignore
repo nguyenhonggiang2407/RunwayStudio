@@ -12,3 +12,4 @@
 *.zip
 *.bundle
 __pycache__/
+/.private-preview/

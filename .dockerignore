@@ -10,3 +10,5 @@ docs/screenshots
 .openai
 playwright-report
 test-results
+.private-preview
+ORIGINAL_ASSETS_MANIFEST.json
