@@ -10,7 +10,7 @@
 
 ## Video demo
 
-[Xem hoặc tải MP4 1080p](docs/demo/runwaystudio-1080p.mp4) · 76 giây quay ứng dụng chạy cục bộ trên nhánh #22: phối đồ, lưu outfit, thêm giỏ, áp mã và đặt COD với dữ liệu giả. Không gửi đơn thật.
+[Xem hoặc tải MP4 1080p](docs/demo/runwaystudio-1080p.mp4) · [Ảnh bìa](docs/demo/runwaystudio-thumbnail.jpg) · 71 giây, quay trực tiếp source chạy cục bộ của PR #29 (`7101376`) với H2, từ City Notes đến đơn COD, trả hàng và hoàn tiền mô phỏng. Ảnh editorial của Jonnas Duarte/Pexels có ghi nguồn; không thay ảnh catalog và không có giao dịch thật.
 
 ## Live Demo
 
