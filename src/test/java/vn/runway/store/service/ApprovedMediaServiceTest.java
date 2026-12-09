@@ -15,7 +15,7 @@ class ApprovedMediaServiceTest {
   private final ApprovedMediaService media = new ApprovedMediaService(new ObjectMapper());
 
   @Test
-  void ownedIllustrationCanBeUsedForProductsAndAdminScenes() {
+  void registeredOriginalPhotographCanBeUsedForProductsAndAdminScenes() {
     String photo = media.available().get(0);
     assertThatCode(() -> media.validate(photo)).doesNotThrowAnyException();
     try (var factory = Validation.buildDefaultValidatorFactory()) {
@@ -30,7 +30,7 @@ class ApprovedMediaServiceTest {
   void existingOwnedMediaRemainsCompatible() {
     assertThatCode(() -> media.validate("/media/owned/daily-sweat.svg"))
         .doesNotThrowAnyException();
-    assertThat(media.available()).contains("/media/owned/scene-city.svg");
+    assertThat(media.available()).allMatch(path -> path.startsWith("/media/original/"));
   }
 
   @ParameterizedTest
@@ -38,7 +38,7 @@ class ApprovedMediaServiceTest {
   @ValueSource(
       strings = {
         "/media/original/not-listed.jpg",
-        "/media/original/50183a72cbfe3056fbabb0dc.webp",
+        "/media/original/000000000000000000000000.webp",
         "/media/owned/not-existing.svg",
         "/media/original/../owned/scene-city.svg",
         "/media/original/%2e%2e/owned/scene-city.svg",
@@ -54,7 +54,7 @@ class ApprovedMediaServiceTest {
   @ParameterizedTest
   @ValueSource(
       strings = {
-        "/media/original/50183a72cbfe3056fbabb0dc.webp",
+        "/media/original/not-listed.webp",
         "/media/original/../owned/scene-city.svg",
         "/media/original/%2e%2e/owned/scene-city.svg",
         "/media/original/nested/photo.jpg",

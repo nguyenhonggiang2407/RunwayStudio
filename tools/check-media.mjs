@@ -37,20 +37,23 @@ for (const file of licensedFiles) {
   }
   assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256);
 }
-assert.ok(!(await readdir(path.join(staticRoot, "media"))).includes("original"));
-for (const item of catalog) await verifyOwned(item.image);
+const originals=await json(path.join(root,'ORIGINAL_ASSETS_MANIFEST.json'));
+assert.equal(originals.owner_publication_approval.approved,true,'Public photography needs explicit owner approval');
+const originalPaths=new Map(originals.files.map(f=>[f.original_path,f]));
+async function verifyPhoto(uri){const file=originalPaths.get(uri);assert(file,'Unlisted original photo');assert.equal(createHash('sha256').update(await readFile(path.join(staticRoot,'.'+uri))).digest('hex'),file.sha256);}
+for (const item of catalog) if(originalPaths.has(item.image))await verifyPhoto(item.image);else{assert(originals.no_original_photo_exists_for.includes(item.slug));await verifyOwned(item.image);}
 for (const [slug, pair] of Object.entries(photos)) {
   const item = catalog.find((p) => p.slug === slug);
   assert.ok(item, "unknown product slug");
   assert.equal(pair.image, item.image);
-  assert.equal(pair.full, pair.image);
-  await verifyOwned(pair.image);
+  await verifyPhoto(pair.image);
+  await verifyPhoto(pair.full);
 }
 assert.equal(looks.length, 6);
 assert.equal(new Set(looks.map((look) => look.image)).size, 6);
 for (const look of looks) {
-  await verifyOwned(look.image);
-  assert.equal(look.preview, look.image);
+  await verifyPhoto(look.image);
+  await verifyPhoto(look.preview);
   assert.equal(look.products.length, 3);
   assert.ok(look.products.every((slug) => catalog.some((p) => p.slug === slug)));
 }
@@ -65,7 +68,6 @@ for (const entry of await readdir(staticRoot, { recursive: true, withFileTypes: 
   if (!entry.isFile() || !/\.(?:html|css|js|svg|json)$/i.test(entry.name)) continue;
   const file = path.join(entry.parentPath || entry.path, entry.name);
   const source = await readFile(file, "utf8");
-  assert.ok(!source.includes("/media/original/"), "retired asset reference: " + file);
   assert.ok(!externalImages.some((pattern) => pattern.test(source)), "external image: " + file);
 }
-console.log("PASS: retired upstream assets absent, catalog and six original look illustrations resolve, ten licensed editorial variant hashes verified.");
+console.log("PASS: owner-approved original photos and six photographic looks resolve; licensed editorial variants remain byte-identical.");

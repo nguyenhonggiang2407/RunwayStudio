@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "project": "RunwayStudio",
-  "policy": "PRESERVE FIRST — ENHANCE SECOND. Original bytes are withheld from public runtime, Git changes and CI artifacts; opt-in loopback-only local review.",
+  "policy": "PRESERVE FIRST — ENHANCE SECOND. Original bytes restored after explicit owner approval to publish the reviewed design on 2026-12-09. Provenance and copyright clearance remain separate.",
   "source_commit": "2a4d31bd566d77e16f1edde3c043182ed3816997",
   "design_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b",
   "backend_baseline": "8897fee6e0064dac962902dd379441f54ecf7d00",
@@ -3790,16 +3790,128 @@
   ],
   "immutable_migrations": [
     {
+      "path": "src/main/resources/db/migration/h2/V1__source_baseline.sql",
+      "sha256": "936c1437075eb27bdb3da9eba58985c8cb5316cf386270991bc77c7b63b4e2e5"
+    },
+    {
+      "path": "src/main/resources/db/migration/h2/V2__studio_core.sql",
+      "sha256": "5bc15f40b76a23f7b334bb652d00c2a89a541dd15fb92e2bae6f44e62339b655"
+    },
+    {
+      "path": "src/main/resources/db/migration/h2/V3__commerce_extensions.sql",
+      "sha256": "1393ee2079797bf9a1c65ddd4f41eff788176079922127dfab41be19ef2b69a5"
+    },
+    {
       "path": "src/main/resources/db/migration/h2/V4__retire_unlicensed_media.sql",
       "sha256": "4ed7ede830282a40cf96606160304364391e71b633d72f057d6bb82607903046"
     },
     {
+      "path": "src/main/resources/db/migration/h2/V5__checkout_request_fingerprint.sql",
+      "sha256": "dc457b5e63618a8f1abcd23cd3929b2ffbdcd4d6b3d6358a7c769d52ada99e35"
+    },
+    {
+      "path": "src/main/resources/db/migration/h2/V6__order_returns.sql",
+      "sha256": "d71059e2023f236e58323f70d2b62518c98463c118eabb377e4c1fe93452a06b"
+    },
+    {
+      "path": "src/main/resources/db/migration/mysql/V1__source_baseline.sql",
+      "sha256": "d8a2b3ea6238b5e8c9b6a4846948be44332dceaf5f59c25513310b689d041c31"
+    },
+    {
+      "path": "src/main/resources/db/migration/mysql/V2__studio_core.sql",
+      "sha256": "a4e5d70ec3d32322fb424303c88575d5dc8668796801bcb73d7521478e4c88c3"
+    },
+    {
+      "path": "src/main/resources/db/migration/mysql/V3__commerce_extensions.sql",
+      "sha256": "de87797b6c1277c66ce9fc35a7045ed73254eeec494cde41232e7f57c1d5f657"
+    },
+    {
       "path": "src/main/resources/db/migration/mysql/V4__retire_unlicensed_media.sql",
       "sha256": "4ed7ede830282a40cf96606160304364391e71b633d72f057d6bb82607903046"
+    },
+    {
+      "path": "src/main/resources/db/migration/mysql/V5__checkout_request_fingerprint.sql",
+      "sha256": "dc457b5e63618a8f1abcd23cd3929b2ffbdcd4d6b3d6358a7c769d52ada99e35"
+    },
+    {
+      "path": "src/main/resources/db/migration/mysql/V6__order_returns.sql",
+      "sha256": "ab76f779a100d77313af1cda424524567403ae7c40f9a6a055d7e1054258da9d"
     }
   ],
   "no_original_photo_exists_for": [
     "straight-trousers",
     "weekend-tote"
-  ]
+  ],
+  "owner_publication_approval": {
+    "approved": true,
+    "date": "2026-12-09",
+    "timezone": "Asia/Saigon",
+    "requests": [
+      "chạy hosting đi",
+      "đẩy lên hosting nhé"
+    ],
+    "scope": "Publish the reviewed original Runway models, product photographs and design on the existing free Render service.",
+    "copyright_clearance_verified": false
+  },
+  "public_design_files": [
+    {
+      "path": "src/main/resources/static/product-photos.json",
+      "sha256": "e6abb2ea620ada98cfe3076e62a5e75268f9680b9a206e08371c5fabafca011e",
+      "source_sha256": "e6abb2ea620ada98cfe3076e62a5e75268f9680b9a206e08371c5fabafca011e",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/runway-looks.json",
+      "sha256": "0b5032e44d7dd491a76fd20fec85f20f556a6a8d00b506ff987f7a46d245cac4",
+      "source_sha256": "0b5032e44d7dd491a76fd20fec85f20f556a6a8d00b506ff987f7a46d245cac4",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/css/photography.css",
+      "sha256": "47c044d737a1af0a29de326915f4f5b14881baa8ca34446e6f4ae570bbfe5d8e",
+      "source_sha256": "47c044d737a1af0a29de326915f4f5b14881baa8ca34446e6f4ae570bbfe5d8e",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/index.html",
+      "sha256": "ce744028811f7b721b25fdfd4d76550421f84249b49f726a64833430e670c90f",
+      "source_sha256": "b8efcbd4e643e195a0ee6aaf48c71c0bade50ed088dd4088628a1251f017ce89",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/js/pages/catalog.js",
+      "sha256": "46ee54bc7929d4e30d35b028379e34170b9c2c9e90ef15e7a2c1f74854df748d",
+      "source_sha256": "26fb673f0ad00e0725ca413fae373a0cd6d3a77046ec79ad3ec1f10f5d936bcc",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/js/pages/editorial.js",
+      "sha256": "c2ad17b2449ba1ccfbdb0ca5ddbfaafb5370529b3e19a0f893624277883f7934",
+      "source_sha256": "c2ad17b2449ba1ccfbdb0ca5ddbfaafb5370529b3e19a0f893624277883f7934",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/js/pages/runway.js",
+      "sha256": "ba28bf0df565fafd2abd4657529fb11428d58ee3fb5cece9a41de3a9f0abbeb3",
+      "source_sha256": "ba28bf0df565fafd2abd4657529fb11428d58ee3fb5cece9a41de3a9f0abbeb3",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/js/studio/scene.js",
+      "sha256": "d8b3c4189407bd2107d45096bbf82302b23a9b791049aa3726909b17576d8252",
+      "source_sha256": "d8b3c4189407bd2107d45096bbf82302b23a9b791049aa3726909b17576d8252",
+      "source_commit": "511979e56d16b63b6d58e7d63cb59abc92faee9b"
+    },
+    {
+      "path": "src/main/resources/static/js/photo-fallback.js",
+      "sha256": "dd98c40be5087a2a60e185dea641b5db841c4d45299af48e9a9b4e33938e5356",
+      "source": "tools/preview-ui/missing-photos.js"
+    },
+    {
+      "path": "src/main/resources/static/css/photo-fallback.css",
+      "sha256": "48d1a2c2039e264197646aa3aa7e3cc2e5ea56a19a5498e254d30e3566185e69",
+      "source": "tools/preview-ui/missing-photos.css"
+    }
+  ],
+  "catalog_business_sha256": "87b47e0f5447ed7876fcd4db92f5b8a67717e0cb4d7951dd3e23e97373407a92"
 }

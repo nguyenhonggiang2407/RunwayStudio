@@ -44,8 +44,6 @@ jobs:
             target/surefire-reports
             docs/evidence/dependency-audit.json
             docs/evidence/playwright-results.json
-            docs/screenshots
-            playwright-report
   mysql:
     runs-on: ubuntu-24.04
     services:

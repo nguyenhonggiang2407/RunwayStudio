@@ -12,7 +12,7 @@ function fresh() {
     title: "New Studio Scene",
     slug: "new-scene",
     coverImage: media[0],
-    altText: "Một bộ phối thời trang minh họa.",
+    altText: "Một bộ phối thời trang.",
     hotspots: [],
   };
 }
@@ -51,7 +51,7 @@ function draw() {
     head(
       "STUDIO BACK OFFICE",
       "Scenes & hotspots.",
-      "Chọn hình minh họa đã duyệt, gắn sản phẩm, kiểm tra rồi xuất bản.",
+      "Chọn ảnh trong danh mục, gắn sản phẩm, kiểm tra rồi xuất bản.",
     ) +
     `<section class="content-wrap"><div class="editor-toolbar"><a class="text-link" href="/admin">← Quản trị cửa hàng</a><label>Mở scene<select id="scene-select"><option value="">Scene mới</option>${list.map((s) => `<option value="${s.id}" ${s.id === draft.id ? "selected" : ""}>${esc(s.title)} · ${esc(s.status)}</option>`).join("")}</select></label><button class="btn light" id="new-scene">Tạo mới</button></div><form id="scene-editor"><div class="scene-editor-layout"><div><div class="scene-canvas editor-canvas" id="editor-canvas"><img src="${esc(draft.coverImage)}" alt="${esc(draft.altText)}" width="1200" height="1000">${draft.hotspots.map((h, n) => `<button type="button" class="hotspot" data-edit-hotspot="${n}" aria-label="Di chuyển hotspot ${n + 1}, dùng phím mũi tên">${n + 1}</button>`).join("")}</div><p class="small-text muted">Kéo điểm đánh dấu, dùng phím mũi tên hoặc nhập X/Y. Tọa độ theo %. Shift + mũi tên di chuyển 10%.</p><div class="hotspot-edit-list">${draft.hotspots.map((h, n) => `<fieldset><legend>Hotspot ${n + 1}</legend><label>Sản phẩm<select name="product-${n}">${products.map((p) => `<option value="${p.id}" ${h.productId === p.id ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></label><div class="field-grid"><label>X (%)<input name="x-${n}" type="number" min="0" max="100" step="0.1" required value="${h.xPercent}"></label><label>Y (%)<input name="y-${n}" type="number" min="0" max="100" step="0.1" required value="${h.yPercent}"></label></div><label>Nhãn<input name="label-${n}" required maxlength="80" value="${esc(h.label)}"></label><button type="button" class="remove" data-remove-hotspot="${n}">Xóa hotspot</button></fieldset>`).join("")}</div><button type="button" class="btn light" id="add-hotspot" ${draft.hotspots.length >= 20 ? "disabled" : ""}>+ Thêm hotspot</button></div><aside class="panel form-stack"><span class="eyebrow">${esc(draft.status || "DRAFT")}</span><label>Tiêu đề<input name="title" required maxlength="100" value="${esc(draft.title)}"></label><label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${esc(draft.slug)}"></label><label>Hình minh họa<select name="coverImage">${media.map((m) => `<option value="${m}" ${draft.coverImage === m ? "selected" : ""}>${esc(m.split("/").pop())}</option>`).join("")}</select></label><label>Mô tả hình cho người đọc màn hình<textarea name="altText" required maxlength="250">${esc(draft.altText)}</textarea></label><button class="btn" type="submit">Lưu scene</button>${draft.id ? `<button type="button" class="btn light" id="publish-scene">${draft.status === "PUBLISHED" ? "Chuyển về bản nháp" : "Xuất bản scene"}</button><p class="small-text">${draft.status === "PUBLISHED" ? `<a href="/scenes/${encodeURIComponent(draft.slug)}">Mở scene công khai ↗</a>` : "Scene nháp chỉ dành cho quản trị viên."}</p>` : ""}</aside></div></form></section>`;
   place();

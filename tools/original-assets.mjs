@@ -83,6 +83,25 @@ async function check() {
   for (const f of m.files) { assert.ok(validPhoto(f.original_path)); assert.equal(f.sha256, expected.get(f.original_path)); assert.ok(f.bytes > 0); assert.notEqual(f.format, 'unknown'); assert.equal(f.license.publication_allowed, false); }
   for (const f of m.immutable_migrations) assert.equal(sha(await canonicalText(f.path)), f.sha256, 'Do not alter applied V4 migration');
   const tracked = git('ls-files', '-z').toString().split('\0');
+  if(m.owner_publication_approval?.approved===true){
+    assert.equal(m.owner_publication_approval.date,'2026-12-09');
+    assert.equal(m.owner_publication_approval.copyright_clearance_verified,false,'Owner approval must not fabricate copyright clearance');
+    assert.ok(!tracked.some(p=>p.startsWith('.private-preview/')),'Private credentials/fixtures must not enter Git');
+    const publicRoot=join(root,'src/main/resources/static');
+    const {readdir}=await import('node:fs/promises');
+    assert.deepEqual((await readdir(join(publicRoot,'media/original'))).sort(),m.files.map(f=>f.filename).sort(),'Original file set changed');
+    for(const f of m.files){const bytes=await readFile(join(root,f.historical_git_path));assert.equal(bytes.length,f.bytes);assert.equal(sha(bytes),f.sha256,'Original image changed: '+f.filename);}
+    for(const f of m.public_design_files)assert.equal(sha(await canonicalText(f.path)),f.sha256,'Reviewed original design changed: '+f.path);
+    const catalog=JSON.parse(await readFile(join(root,'src/main/resources/catalog-seed.json')));
+    const photos=JSON.parse(await readFile(join(publicRoot,'product-photos.json')));
+    for(const p of m.product_mappings){assert.equal(catalog.find(i=>i.id===p.id)?.image,p.original);assert.deepEqual(photos[p.slug],{image:p.original,full:p.full});}
+    const looks=JSON.parse(await readFile(join(publicRoot,'runway-looks.json')));
+    assert.equal(looks.length,6);for(const look of looks)for(const key of ['image','preview'])assert(expected.has(look[key]),'Original model replaced');
+    const withoutImages=items=>items.map(({image,...item})=>item);
+    assert.equal(sha(Buffer.from(JSON.stringify(withoutImages(catalog)))),m.catalog_business_sha256,'Catalog business data changed');
+    assert.equal(sha(await canonicalText('src/main/resources/original-photo-manifest.json')),m.archived_manifest_sha256);
+    return m;
+  }
   assert.ok(!tracked.some(p => p.startsWith('.private-preview/') || p.startsWith('src/main/resources/static/media/original/')), 'Private originals must not enter Git');
   assert.ok((await readFile(join(root, '.gitignore'), 'utf8')).includes('/.private-preview/'));
   assert.ok((await readFile(join(root, '.dockerignore'), 'utf8')).split(/\r?\n/).includes('.private-preview'));
@@ -132,7 +151,7 @@ function previewDesign(file,bytes){
 
 const command = process.argv[2] ?? 'check';
 if (command === 'manifest') { const m = await buildManifest(); console.log(`Created metadata for ${m.file_count} original assets (${m.total_bytes} bytes); no photos copied.`); }
-else if (command === 'check') { const m = await check(); console.log(`PASS original asset metadata and public/private boundaries: ${m.file_count} files; V4 unchanged.`); }
+else if (command === 'check') { const m = await check(); console.log(`PASS original assets and reviewed publication boundary: ${m.file_count} files; applied migrations unchanged; owner publication approval ${m.owner_publication_approval?.approved===true?'recorded':'pending'}.`); }
 else if (command === 'prepare') await prepare();
 else if (command === 'verify') await verify();
 else throw new Error('Usage: node tools/original-assets.mjs manifest|check|prepare|verify');
