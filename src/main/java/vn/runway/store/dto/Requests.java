@@ -36,7 +36,7 @@ public final class Requests {
           @Size(max = 240)
           @Pattern(
               regexp =
-                  "/media/owned/[a-z0-9-]+\\.svg")
+                  "/media/(?:owned/[a-z0-9-]+\\.svg|original/[a-f0-9]{24}\\.(?:png|jpg|webp))")
           String image,
       boolean active) {}
 

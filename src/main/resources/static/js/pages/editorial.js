@@ -1,5 +1,25 @@
 export function editorial() {
-  return `<section class="editorial-feature" aria-labelledby="editorial-title"><div class="editorial-copy"><span class="eyebrow">RUNWAY STUDIO / CITY NOTES</span><h2 id="editorial-title">Ít cầu kỳ.<br>Nhiều chất riêng.</h2><p>Những món đồ dễ mặc, những cách phối rất riêng. Bắt đầu từ một chi tiết bạn thích và tự tạo bộ phối trong Studio.</p><div class="editorial-actions"><a class="btn" href="/shop">Mở cửa hàng <span>↗</span></a><a class="text-link" href="/studio">Tạo bộ phối của bạn ↗</a></div><p class="editorial-disclosure">Ảnh cảm hứng thời trang; trang phục trong ảnh không phải sản phẩm của cửa hàng.</p></div><figure class="editorial-image"><picture><source type="image/avif" srcset="/media/licensed/city-editorial-600.avif 600w, /media/licensed/city-editorial-800.avif 800w, /media/licensed/city-editorial-1200.avif 1200w" sizes="(max-width: 760px) 100vw, 50vw"><img src="/media/licensed/city-editorial-1200.webp" srcset="/media/licensed/city-editorial-600.webp 600w, /media/licensed/city-editorial-800.webp 800w, /media/licensed/city-editorial-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 50vw" alt="Người mẫu mặc áo thun nâu và quần tối màu, ngồi bên một bức tường vẽ tại Olinda" width="1200" height="1800" fetchpriority="high" decoding="async"></picture><figcaption>Ảnh: <a href="https://www.pexels.com/photo/man-in-brown-crew-neck-t-shirt-and-black-denim-jeans-3116018/" target="_blank" rel="noopener noreferrer">Jonnas Duarte / Pexels</a></figcaption></figure></section>`;
+  return `
+    <section class="editorial-feature" aria-labelledby="editorial-title">
+      <div class="editorial-copy">
+        <h1 id="editorial-title">Phối đồ cho ngày thường.</h1>
+        <p>Chọn một món dễ mặc rồi thử phối cho buổi học hoặc cuối tuần.</p>
+        <div class="editorial-actions">
+          <a class="btn" href="/shop">Xem cửa hàng <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="/studio">Tạo bộ phối <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="editorial-image">
+        <img src="/media/licensed/city-editorial-1200.webp"
+          srcset="/media/licensed/city-editorial-600.webp 600w, /media/licensed/city-editorial-1200.webp 1200w"
+          sizes="(max-width: 760px) 100vw, 50vw" width="1200" height="1800" fetchpriority="high" decoding="async"
+          alt="Người mẫu mặc áo thun nâu và quần tối màu, ngồi bên bức tường vẽ tại Olinda">
+        <figcaption>
+          <span class="editorial-disclosure">Ảnh cảm hứng, không phải sản phẩm của cửa hàng.</span>
+          <a href="https://www.pexels.com/photo/man-in-brown-crew-neck-t-shirt-and-black-denim-jeans-3116018/" target="_blank" rel="noopener noreferrer">Jonnas Duarte / Pexels</a>
+        </figcaption>
+      </figure>
+    </section>`;
 }
 
 export function everydayEdit() {

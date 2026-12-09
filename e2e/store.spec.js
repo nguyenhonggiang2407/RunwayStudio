@@ -97,7 +97,7 @@ test("everyday photo cards credit real sources and open the relevant catalog fil
   await expect(page.getByRole("combobox", { name: "Danh mục" })).toHaveValue("Phụ kiện");
   await expect(page.locator("#product-grid .product-card .category")).toHaveText(["Phụ kiện"]);
 });
-test("original illustrations and six selectable runway looks", async ({
+test("original photographs and six selectable runway looks", async ({
   page,
 }) => {
   await page.goto("/");
@@ -106,7 +106,7 @@ test("original illustrations and six selectable runway looks", async ({
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
   await expect(
     page.locator('.runway-person[data-position="0"] img'),
-  ).toHaveAttribute("src", /\/media\/owned\/look-\d+\.svg$/);
+  ).toHaveAttribute("src", /\/media\/original\/[a-f0-9]{24}\.(?:png|jpg|webp)$/);
   await expect
     .poll(() =>
       page
@@ -128,7 +128,8 @@ test("original illustrations and six selectable runway looks", async ({
     .getByRole("button", { name: "Bộ phối trước", exact: true })
     .click();
   await expect(page.locator("#look-caption")).toHaveText("01 / The City Edit");
-  expect((await page.request.get("/media/original/50183a72cbfe3056fbabb0dc.webp")).status()).toBe(404);
+  expect((await page.request.get("/media/original/50183a72cbfe3056fbabb0dc.webp")).status()).toBe(200);
+  await expect(page.locator('img[src^="/media/owned/"]')).toHaveCount(0);
   await noOverflow(page);
 });
 test("guest catalog, variant, cart and authentication boundary", async ({
