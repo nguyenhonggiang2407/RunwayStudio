@@ -1,3 +1,5 @@
+import { state } from "./state.js";
+
 export const app = document.querySelector("#app");
 export const money = (n) =>
   new Intl.NumberFormat("vi-VN", {
@@ -60,11 +62,27 @@ export async function busy(button, task) {
     }
   }
 }
+function productSaveLabel(name, saved) {
+  return `${saved ? "Đã lưu" : "Lưu"} ${name} vào tủ đồ`;
+}
+export function refreshSaveButtons() {
+  document.querySelectorAll("[data-save-product]").forEach((button) => {
+    if (button.disabled || !state.savedProductIds.has(Number(button.dataset.saveProduct)))
+      return;
+    button.textContent = "♥";
+    button.setAttribute("aria-label", productSaveLabel(button.dataset.productName, true));
+    button.setAttribute("aria-disabled", "true");
+  });
+}
+function productSaveButton(product) {
+  const saved = state.savedProductIds.has(product.id);
+  return `<button type="button" class="save-product" data-save-product="${product.id}" data-product-name="${esc(product.name)}" aria-label="${esc(productSaveLabel(product.name, saved))}"${saved ? ' aria-disabled="true"' : ""}>${saved ? "♥" : "♡"}</button>`;
+}
 export function cards(items) {
   return items
     .map(
       (p) =>
-        `<article class="product-card"><a href="/product/${encodeURIComponent(p.slug)}"><div class="product-image"><span class="product-tag">RUNWAY OBJECTS</span><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" width="620" height="620"></div><div class="category">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div></a><button class="save-product" data-save-product="${p.id}" aria-label="Lưu ${esc(p.name)} vào tủ đồ">♡</button></article>`,
+        `<article class="product-card"><a href="/product/${encodeURIComponent(p.slug)}"><div class="product-image"><span class="product-tag">RUNWAY OBJECTS</span><img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" width="620" height="620"></div><div class="category">${esc(p.category)}</div><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div></a>${productSaveButton(p)}</article>`,
     )
     .join("");
 }

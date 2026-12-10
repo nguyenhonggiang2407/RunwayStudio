@@ -1,6 +1,6 @@
 import { state } from "./core/state.js";
 import { api, send, resetCsrf, updateCount } from "./core/api.js";
-import { app, money, esc, toast, empty, busy } from "./core/ui.js";
+import { app, money, esc, toast, empty, busy, refreshSaveButtons } from "./core/ui.js";
 import { home, shop, product, filterProducts } from "./pages/catalog.js";
 import {
   cart,
@@ -75,18 +75,19 @@ document.addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.catalogPage !== undefined)
     return busy(b, () => filterProducts(Number(b.dataset.catalogPage)));
-  if (b.dataset.saveProduct)
+  if (b.dataset.saveProduct) {
+    const productId = Number(b.dataset.saveProduct);
+    if (b.disabled || state.savedProductIds.has(productId)) return;
+    if (!state.me) {
+      location.href = "/account?next=/wardrobe";
+      return;
+    }
     return busy(b, async () => {
-      if (!state.me) {
-        location.href = "/account?next=/wardrobe";
-        return;
-      }
-      await send("/api/me/wardrobe", {
-        productId: Number(b.dataset.saveProduct),
-      });
-      b.textContent = "♥";
+      await send("/api/me/wardrobe", { productId });
+      state.savedProductIds.add(productId);
       toast("Đã lưu vào tủ đồ.");
-    });
+    }).then(refreshSaveButtons);
+  }
   if (b.id === "add-product")
     return busy(b, async () => {
       const quantity = Number(document.querySelector("#product-qty").value);
@@ -262,6 +263,16 @@ document.addEventListener("submit", (e) => {
     },
   );
 });
+async function loadSavedProducts() {
+  try {
+    const items = await api("/api/me/wardrobe", { signal: AbortSignal.timeout(5000) });
+    for (const item of items)
+      if (item.variantId == null) state.savedProductIds.add(item.productId);
+    refreshSaveButtons();
+  } catch {
+    // Saving still works if the optional initial wardrobe read is unavailable.
+  }
+}
 (async () => {
   try {
     const [session, catalog] = await Promise.all([
@@ -274,6 +285,9 @@ document.addEventListener("submit", (e) => {
       document.querySelector("#account-link").textContent = state.me.name
         .split(" ")
         .at(-1);
+    const path = location.pathname.replace(/\/$/, "") || "/";
+    if (state.me && (["/", "/index.html", "/shop"].includes(path) || path.startsWith("/product/")))
+      void loadSavedProducts();
     await render();
     await updateCount();
   } catch (e) {

@@ -253,3 +253,40 @@ test("admin draft editor, keyboard coordinate and publish flow", async ({
   ).toBeVisible();
   await noOverflow(page);
 });
+
+test("saved product heart stays in sync with the private wardrobe", async ({
+  page,
+  request,
+}) => {
+  await login(page, request);
+  await page.goto("/shop");
+  const card = page.locator("#product-grid .product-card").first();
+  const heart = card.locator("[data-save-product]");
+  await expect(heart).toHaveText("♡");
+  const name = await card.getByRole("heading").innerText();
+  const productId = Number(await heart.getAttribute("data-save-product"));
+  const saved = page.waitForResponse(
+    (r) => r.url().endsWith("/api/me/wardrobe") && r.request().method() === "POST",
+  );
+  await heart.click();
+  expect((await saved).ok()).toBe(true);
+  await expect.poll(() => heart.evaluate((button) => button.disabled)).toBe(false);
+  await expect(heart).toHaveText("♥");
+  await expect(heart).toHaveAttribute("aria-label", `Đã lưu ${name} vào tủ đồ`);
+  await expect(heart).toHaveAttribute("aria-disabled", "true");
+  const entries = await (await page.request.get("/api/me/wardrobe")).json();
+  expect(entries.filter((r) => r.productId === productId && r.variantId == null)).toHaveLength(1);
+  await page.getByRole("searchbox", { name: "Tìm sản phẩm" }).fill(name);
+  await page.getByRole("button", { name: "Tìm kiếm", exact: true }).click();
+  await expect(page.locator("#product-grid .product-card")).toHaveCount(1);
+  await expect(heart).toHaveText("♥");
+  await page.reload();
+  await expect(heart).toHaveText("♥");
+  await page.goto("/wardrobe");
+  const savedCard = page.locator(".product-card").filter({ hasText: name });
+  await expect(savedCard).toHaveCount(1);
+  await savedCard.getByRole("button", { name: "Bỏ lưu" }).click();
+  await expect(savedCard).toHaveCount(0);
+  await page.goto("/shop");
+  await expect(heart).toHaveText("♡");
+});
