@@ -1,33 +1,27 @@
 # Runway Studio 2.0
 
-[Ảnh cửa hàng](docs/screenshots/home-desktop-1440.png) · [Kịch bản demo](docs/demo-script.md) · [Live Demo](https://runwaystudio-portfolio-demo.onrender.com) · [GitHub Actions](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/workflows/ci.yml)
+[Live Demo](https://runwaystudio-portfolio-demo.onrender.com) · [Chạy cục bộ](#chạy-nhanh) · [Kịch bản demo](docs/demo-script.md) · [GitHub Actions](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/workflows/ci.yml)
 
 **Discover, Style, Save & Shop** — một ứng dụng thương mại thời trang với Outfit Studio và Shop The Scene. Nâng cấp tăng dần từ project Java trong `RunwayStore_Fullstack_Source(1).zip`; giữ package `vn.runway.store`, session/CSRF và các API mua hàng cũ.
 
 ## Xem nhanh dự án
 
-- Xem [ảnh desktop](docs/screenshots/home-desktop-1440.png), [ảnh điện thoại](docs/screenshots/home-mobile-360.png), [demo Render](#live-demo) hoặc [chạy cục bộ](#chạy-nhanh).
+- Mở [demo Render](#live-demo) để xem bộ phối, sản phẩm và Shop The Scene, hoặc [chạy cục bộ](#chạy-nhanh) để thử đặt hàng với dữ liệu mẫu.
 - Đọc [OrderService](src/main/java/vn/runway/store/service/OrderService.java), [ReturnService](src/main/java/vn/runway/store/service/ReturnService.java) và [kiểm thử MySQL](src/test/java/vn/runway/store/MySqlAcceptanceIT.java) để theo dõi transaction, retry và tranh chấp tồn kho.
-
-**Release tích hợp đã triển khai:** `0364c99` hợp nhất candidate `7101376` với nền demo `511979e`, giữ phân trang Studio/admin và cấu hình tài khoản demo riêng; bổ sung trả hàng, hoàn tồn đúng một lần, sổ hoàn tiền mô phỏng và phân trang lịch sử đơn. [Phạm vi tính năng](docs/FLAGSHIP_UPGRADE_20261207.md). Nhánh nâng cấp framework kế tiếp chuyển sang Spring Boot 4.1.3, vẫn giữ Java 17; [thay đổi và tiêu chí nghiệm thu](docs/FRAMEWORK_UPGRADE_20261208.md).
-
-![Ảnh lịch sử candidate tại desktop](docs/screenshots/home-desktop-1440.png)
-
-Ảnh trên thuộc candidate trước tích hợp; không chứng minh giao diện của SHA đã triển khai.
-
-Ảnh **City Notes** mới trên trang chủ là ảnh chụp thật được cấp phép từ Jonnas Duarte / Pexels, lưu local dạng AVIF responsive với WebP dự phòng. [Nguồn, điều kiện và checksum](docs/MEDIA_LICENSES.md). Các ảnh kế thừa chưa xác minh quyền sử dụng đã được loại khỏi static resources trong ứng viên này; ảnh editorial không đại diện cho sản phẩm trong catalog.
-
-Mục **Mặc gì, mang gì?** từ nhánh demo được giữ lại với ảnh tủ quần áo và túi tote đã cấp phép. Source tích hợp có 10 biến thể ảnh licensed: 6 biến thể hero City Notes và 4 ảnh Everyday Edit. [Nguồn và checksum](docs/MEDIA_LICENSES.md). Số đo Lighthouse của candidate không phải phép đo lại source tích hợp.
 
 ## Live Demo
 
-Ngày 08/12/2026, Render xác nhận Live commit `0364c995751b0ae30e7a49ef0f5827d59b6f6ee7` trên nhánh `deploy/portfolio-2026-11-18`. [CI đúng SHA](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/runs/47889334980) đạt 4/4 job sau một lần chạy lại do tải Maven lỗi mạng. Nghiệm thu public đạt 15 kiểm tra HTTPS/readiness, hash tài nguyên, đăng nhập, owner/admin protection, checkout COD và hủy đơn bằng dữ liệu hư cấu. Chuyển trạng thái quản trị được kiểm tra trong CI; chưa thử bằng tài khoản admin riêng trên public. Bản framework 4.1.3 trên nhánh nâng cấp chưa được coi là Live cho đến khi hoàn tất CI và nghiệm thu riêng.
+Bản ghi triển khai gần nhất đã đối chiếu: [`48caccab`](https://github.com/nguyenhonggiang2407/RunwayStudio/commit/48caccab5d3d6fd21b64e0e000ef97979dc99f60) trên nhánh `deploy/portfolio-2026-11-18`. [PR #31](https://github.com/nguyenhonggiang2407/RunwayStudio/pull/31) đưa ảnh thời trang gốc trở lại mà không thay luồng đặt hàng. Ảnh kế thừa chưa được xác minh quyền tái sử dụng; ảnh editorial như City Notes được ghi nguồn riêng trong [tài liệu media](docs/MEDIA_LICENSES.md).
 
-Mở [Runway Studio trên Render](https://runwaystudio-portfolio-demo.onrender.com) để khám phá cửa hàng, Outfit Studio và Shop The Scene. Đăng ký tài khoản khách để thử giỏ hàng và checkout COD với thông tin giả. Tài khoản portfolio dùng chung được cấu hình riêng cho demo local theo hướng dẫn bên dưới.
+| Bằng chứng | Môi trường và giới hạn |
+| --- | --- |
+| [Demo khách trên Render](https://runwaystudio-portfolio-demo.onrender.com) | Java 17, Spring Boot 4.1.3, H2 trong bộ nhớ. Dữ liệu mẫu có thể mất khi dịch vụ khởi động lại. Không nhập dữ liệu cá nhân hoặc đặt hàng thật. |
+| [CI của PR #31](https://github.com/nguyenhonggiang2407/RunwayStudio/actions/runs/48273713200) | Cùng cây nội dung với `48caccab`. Bốn job đạt, gồm MySQL riêng, Java/Chromium, container và kiểm tra thông tin bí mật. Không dùng cơ sở dữ liệu public. |
+| [Bổ sung trả hàng, checkout và tồn kho ở PR #29](https://github.com/nguyenhonggiang2407/RunwayStudio/pull/29) | Bằng chứng lịch sử của candidate `7101376`, Spring Boot 3.5.16 với MySQL cô lập. Không phải kết quả trên demo Render. |
 
-Bản portfolio dùng **Render Free** và H2 trong bộ nhớ. Dịch vụ có thể ngủ khi không có truy cập nên lần mở đầu có thể chậm; dữ liệu tài khoản, đơn hàng và nội dung đã lưu sẽ mất khi dịch vụ khởi động lại hoặc triển khai lại. Không nhập dữ liệu cá nhân, thanh toán hay đặt giao hàng thật. Xem [cấu hình và giới hạn demo](docs/RENDER_FREE_DEMO.md).
+Render Free có thể ngủ khi không có truy cập; lần mở đầu có thể mất vài phút. Nếu trang còn tải, có thể đọc [sơ đồ checkout](docs/ARCHITECTURE.md#checkout-đường-đọc-mã-và-bằng-chứng) hoặc [chạy JAR cục bộ](#chạy-nhanh). Thao tác đặt hàng, trả hàng và quản trị nên thử trên bản cục bộ với dữ liệu mẫu. [Cấu hình và giới hạn demo](docs/RENDER_FREE_DEMO.md).
 
-Khi bản Render hết thời gian chờ, có thể xem [ảnh cửa hàng](docs/screenshots/home-desktop-1440.png), đọc [sơ đồ checkout](docs/ARCHITECTURE.md#checkout-đường-đọc-mã-và-bằng-chứng) hoặc chạy JAR cục bộ theo hướng dẫn bên dưới.
+[Ảnh desktop](docs/screenshots/home-desktop-1440.png) và [ảnh điện thoại](docs/screenshots/home-mobile-360.png) là ảnh **lịch sử** của bản trước khi khôi phục ảnh gốc, không phải ảnh chụp của bản Render hiện tại. Kết quả kiểm tra công khai của bản cũ `0364c99` không áp dụng cho bản này.
 
 ## Chạy nhanh
 
